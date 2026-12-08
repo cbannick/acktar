@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Acktar Training Grounds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused training yard; encouraging, never flashy.
+   IDEA: a recruit's field journal from a kingdom — parchment cards laid on a dark steel table.
+   PICTURE: a hand-drawn map of six training regions that fill in as she masters them.
+   COLOUR and TYPE: charcoal + steel ground, parchment cards, deep red accent; Cinzel titles, Source Sans 3 body.
+   LAYOUT: one column of big cards; scratch pad beside the question on wide screens, below on narrow. */
+:root{color-scheme:dark;--coal:#1b1e22;--coal2:#24282e;--coal3:#2f343b;--steel:#9aa5b0;--steel2:#c9d1d8;--parch:#efe5cf;--parch2:#e3d6b8;--ink:#2a241d;--muted:#6b6052;--red:#9b2c2c;--red2:#c0453b;--ok:#3d6b47;--okbg:#dfe9d6;--nobg:#f3d9d2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#2c3138,transparent),var(--coal);color:var(--steel2);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.1;letter-spacing:.01em;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:48px;padding:10px 18px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,14px) 48px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+header.top h1{font-size:clamp(22px,3.4vw,32px);color:var(--parch);flex:1 1 260px}
+.rank{display:flex;align-items:center;gap:10px;background:var(--coal2);border:1px solid var(--coal3);border-radius:12px;padding:8px 14px}
+.rank b{color:var(--parch);font-family:Cinzel,serif}
+.rank small{display:block;color:var(--steel);font-size:13px}
+.bar{height:6px;background:var(--coal3);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--red2)}
+.card{background:linear-gradient(180deg,var(--parch),var(--parch2));color:var(--ink);border-radius:16px;padding:clamp(18px,3vw,32px);box-shadow:0 18px 40px #0007,inset 0 0 0 1px #fff6,inset 0 0 60px #b9a57a33}
+.card h2{font-size:clamp(22px,3vw,30px);color:var(--ink);margin-bottom:8px}
+.muted{color:var(--muted)}
+.btn{background:var(--red);color:#fff;font-weight:700}
+.btn:hover{background:var(--red2)}
+.btn2{background:var(--coal2);color:var(--parch);border:1px solid var(--coal3)}
+.card .btn2{background:#fff8;color:var(--ink);border:1px solid #0002}
+.ghost{background:transparent;color:var(--steel2);text-decoration:underline;min-height:44px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.home{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+.map{padding:10px}
+.map svg{width:100%;height:auto;display:block}
+.modes{display:grid;gap:14px}
+.mode{display:block;width:100%;text-align:left;padding:18px 20px;border-radius:14px;background:var(--coal2);border:1px solid var(--coal3);color:var(--steel2)}
+.mode:hover{border-color:var(--red2)}
+.mode h3{font-size:20px;color:var(--parch);margin-bottom:4px}
+.mode.warm{background:linear-gradient(135deg,#3a1d1d,#2a1717);border-color:#5a2a2a}
+.regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px;font-size:14px}
+.regions div{background:var(--coal2);border-radius:10px;padding:8px 10px}
+.regions b{color:var(--parch);font-weight:600}
+.sess{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.sess.nopad{grid-template-columns:minmax(0,1fr)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;color:var(--steel);font-size:15px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--coal3)}
+.dots i.ok{background:#6f9f78}.dots i.no{background:var(--red2)}.dots i.now{outline:2px solid var(--parch)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--red);text-transform:none;margin-bottom:6px}
+.qtext{font-size:clamp(20px,2.6vw,26px);line-height:1.4;margin:4px 0 18px}
+.choices{display:grid;gap:10px}
+.choices button{background:#fffc;color:var(--ink);border:2px solid #0002;text-align:left;font-size:19px;display:flex;gap:12px;align-items:center}
+.choices button .k{font-size:13px;color:var(--muted);border:1px solid #0003;border-radius:6px;padding:1px 7px}
+.choices button.sel{border:3px solid var(--red);background:#fff;box-shadow:0 0 0 3px #9b2c2c33}
+.choices button.right{background:var(--okbg);border-color:var(--ok)}
+.choices button.wrong{background:var(--nobg);border-color:var(--red)}
+.choices button.missed{background:#fff;border:3px dashed var(--ok)}
+.choices .mk{margin-left:auto;font-size:14px;font-weight:700;color:var(--muted)}
+.inp{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.inp label{font-size:14px;color:var(--muted);font-weight:600}
+.inp input{width:100%;font:600 26px/1.2 "Source Sans 3",sans-serif;padding:12px 14px;border-radius:10px;border:2px solid #0003;background:#fff;color:var(--ink)}
+.fb{margin-top:18px;padding:14px 16px;border-radius:12px;font-size:17px}
+.fb.ok{background:var(--okbg);border-left:6px solid var(--ok)}
+.fb.no{background:var(--nobg);border-left:6px solid var(--red)}
+.fb h3{font-size:19px;margin-bottom:4px}
+.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.pad{background:var(--coal2);border:1px solid var(--coal3);border-radius:16px;padding:12px;position:sticky;top:12px}
+.pad .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--parch)}
+.pad canvas{width:100%;height:min(66vh,560px);background:#f7f1e3;border-radius:10px;touch-action:none;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.tools .tl{min-height:44px;padding:8px 12px;background:var(--coal3);color:var(--parch);border-radius:9px;font-size:15px}.tools .tl.on{background:var(--red);color:#fff}
+.pad{-webkit-user-select:none;user-select:none}
+.pad.full{position:fixed;inset:0;z-index:60;border-radius:0;display:flex;flex-direction:column;padding:10px 12px;height:100vh;height:100dvh}
+.pad.full canvas{flex:1 1 auto;height:0;min-height:0}
+.padq{background:var(--parch);color:#2a241d;border-radius:10px;padding:8px 14px;margin-bottom:8px;max-height:32vh;overflow:auto}.padq .qtext{font-size:19px;margin:2px 0 4px}.padq .hook{font-size:15px;padding:6px 10px;margin-top:4px}
+.padch{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px}
+.flip{min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.flip .term{font-family:Cinzel,serif;font-size:clamp(30px,5vw,46px);text-align:center;color:var(--ink)}
+.def{font-size:20px}
+.ex{margin-top:10px;padding:12px 14px;background:#fff8;border-radius:10px}
+.gate{margin-top:14px;padding:14px;border:2px dashed var(--red);border-radius:12px;background:#fff8}.gate .grow{margin:8px 0;font-size:18px;line-height:2}.gate input{font-size:20px;padding:6px 10px;border-radius:8px;border:1px solid #0004;min-height:44px}.gate .gmsg{color:#9b2c2c;font-weight:600;margin:8px 0 0}
+.hook{margin-top:10px;padding:10px 14px;border-left:5px solid var(--red);background:#fff6;border-radius:0 10px 10px 0;font-size:18px}
+.keyl{display:grid;gap:10px;margin:12px 0;font-size:clamp(20px,3vw,26px);text-align:center}.keyl div{background:#fff;border:2px solid #9b2c2c33;border-radius:12px;padding:12px}
+.steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.steps li{background:#fff9;border-radius:10px;padding:10px 14px;display:flex;gap:12px}
+.steps li span{font-family:Cinzel,serif;color:var(--red);font-weight:700;flex:none}
+.wu-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.trivia{background:linear-gradient(180deg,#2d2121,#241a1a);color:var(--parch);border:1px solid #5a2a2a}
+.trivia h2{color:var(--parch)}
+.trivia .muted{color:#cbb9a6}
+.note{font-size:14px;color:var(--steel);margin-top:14px}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.sum-grid div{background:#fff8;border-radius:10px;padding:10px 12px}
+.sum-grid b{font-size:28px;display:block;font-family:Cinzel,serif}
+.flash{font:700 clamp(54px,10vw,96px)/1.1 "Source Sans 3",sans-serif;text-align:center;min-height:1.3em;margin:18px 0 6px;color:var(--ink)}
+.flash.start{color:var(--red)}.flash.ready{font-size:clamp(28px,4vw,40px);color:var(--muted)}.flash.ask{font-size:clamp(40px,7vw,64px)}
+.kpwrap{max-width:360px;margin:0 auto}.kpdisp{font:700 40px/1.2 "Source Sans 3",sans-serif;text-align:center;background:#fff;border:2px solid #0003;border-radius:12px;padding:8px;margin-bottom:10px;min-height:66px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kp button{min-height:64px;font-size:28px;font-weight:700;background:#fffc;color:var(--ink);border:2px solid #0002;touch-action:manipulation}
+.kp button:active{background:#fff;border-color:var(--red)}.kp .ok{background:var(--red);color:#fff;border-color:var(--red)}
+.rival{height:12px;background:#0001;border-radius:8px;overflow:hidden;max-width:360px;margin:0 auto 12px}.rival i{display:block;height:100%;width:0;background:var(--red)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.bd svg,.newb svg{flex:none}.bd{display:flex;gap:12px;align-items:center;background:#fff8;border-radius:12px;padding:10px 12px}.bd.locked{opacity:.75}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.seat{background:#fff8;border-radius:10px;padding:10px;border:2px solid transparent}.seat.won{border-color:var(--ok);background:var(--okbg)}
+.cert{text-align:center;background:#fbf6ea;border:3px double #9b7a3a;border-radius:12px;padding:18px 14px;box-shadow:inset 0 0 0 6px #fbf6ea,inset 0 0 0 7px #c9b48a}
+.newb{display:flex;gap:14px;align-items:center;background:#fff8;border-radius:12px;padding:12px 14px}
+@media(max-width:900px){.home,.sess{grid-template-columns:minmax(0,1fr)}.pad{position:static}.pad canvas{height:52vh}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg width="46" height="54" viewBox="0 0 46 54" aria-hidden="true"><path d="M23 2 L43 9 V26 C43 39 34 47 23 52 C12 47 3 39 3 26 V9 Z" fill="#9b2c2c" stroke="#efe5cf" stroke-width="2"/><path d="M23 10 V42" stroke="#efe5cf" stroke-width="3"/><path d="M16 17 H30" stroke="#efe5cf" stroke-width="3"/><circle cx="23" cy="44" r="2.5" fill="#efe5cf"/></svg>
+    <h1>Acktar Training Grounds</h1>
+    <div class="rank" id="rank"></div>
+  </header>
+  <main id="app"></main>
+  <p class="note" id="savenote">Progress is saved as you go.</p>
+</div>
+<script>
+{
+/* ---------- helpers ---------- */
+const EMBED=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const f=n=>Number(n).toLocaleString('en-US');
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const digitSum=n=>String(n).split('').reduce((s,c)=>s+(+c),0);
+const factors=n=>{const r=[];for(let i=1;i<=n;i++)if(n%i===0)r.push(i);return r};
+const pairs=n=>{const r=[];for(let i=1;i*i<=n;i++)if(n%i===0)r.push(i+' × '+n/i);return r.join(', ')};
+const NAMES=['Leith','Martyn','Renna','Keevan'];
+const strip=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<br\s*\/?>/gi,' — ');return (d.textContent||'').replace(/\s+/g,' ').trim()};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+/* ---------- terms ---------- */
+const TERMS={
+ dividend:{d:'The number being divided.',h:'The dividend is the amount you start with. It comes first: <b>dividend</b> ÷ divisor.',ex:()=>{const d=R(3,9),q=R(4,12);return `In ${d*q} ÷ ${d} = ${q}, the dividend is <b>${d*q}</b>.`}},
+ divisor:{d:'The number you divide by.',h:'The divisor comes right after the ÷ sign, or after the words "divided by."',ex:()=>{const d=R(3,9),q=R(4,12);return `In ${d*q} ÷ ${d} = ${q}, the divisor is <b>${d}</b>. "${d*q} divided by ${d}" — ${d} comes after "divided by."`}},
+ quotient:{d:'The answer to a division problem.',h:'Quotient = the answer. (Not "quotation.")',ex:()=>{const d=R(3,9),q=R(4,12);return `In ${d*q} ÷ ${d} = ${q}, the quotient is <b>${q}</b>.`}},
+ remainder:{d:'The amount left over when a number does not divide evenly.',h:'Remainder = what remains. It must always be smaller than the divisor.',ex:()=>{const d=R(4,9),q=R(3,9),r=R(1,d-1);return `${d*q+r} ÷ ${d} = ${q} R <b>${r}</b>. ${r} is less than ${d}, so no more groups of ${d} fit.`}},
+ factor:{d:'A number that goes into another number evenly, with nothing left over.',h:'Factors are the small numbers you multiply together: factor × factor = multiple.',ex:()=>{const a=R(2,9),k=R(2,9);return `${a} × ${k} = ${a*k}, so <b>${a}</b> and <b>${k}</b> are factors of ${a*k}.`}},
+ multiple:{d:'The number you get when you multiply a number by 1, 2, 3, and so on.',h:'Multiples are the skip-counting numbers. The multiple is the bigger number — and every number is a multiple of itself.',ex:()=>{const a=R(3,9);return `Multiples of ${a}: <b>${a}, ${a*2}, ${a*3}, ${a*4}</b>, …`}},
+ 'divisible by':{d:'Describes a number that can be divided by another with no remainder.',h:'"24 is divisible by 6" means 24 ÷ 6 has no remainder. It also means 6 is a factor of 24, and 24 is a multiple of 6.',ex:()=>{const a=R(3,9),k=R(3,9);return `${a*k} is divisible by ${a} because ${a*k} ÷ ${a} = ${k}, with nothing left over.`}},
+ digit:{d:'A single number symbol: 0, 1, 2, 3, 4, 5, 6, 7, 8 or 9.',h:'There are only ten digits. Big numbers are built from them.',ex:()=>`The digits in 63,042 are 6, 3, 0, 4 and 2.`},
+ value:{d:'How much a digit is worth, based on its place in the number.',h:'Same digit, different place, different value: digit × its place.',ex:()=>`In 63,042 the 6 is in the ten-thousands place, so its value is <b>60,000</b>. The 4 is worth <b>40</b>.`},
+ estimate:{d:'A quick, rounded answer that is close to the real one.',h:'Round to easy numbers first. The estimate tells you how big the answer is and how many digits it has.',ex:()=>`48,024 ÷ 8 is about 48,000 ÷ 8 = <b>6,000</b>, so the real answer has 4 digits.`}
+};
+const KEYLINES=`<div class="keyl"><div><b>dividend</b> ÷ <b>divisor</b> = <b>quotient</b> R <b>remainder</b></div><div><b>factor</b> × <b>factor</b> = <b>multiple</b></div></div>`;
+const TERMKEYS=Object.keys(TERMS);
+
+/* ---------- divisibility rule explanations ---------- */
+function ruleWhy(N,k){
+ const s=String(N),last=+s.slice(-1),two=+s.slice(-2),three=+s.slice(-3),ds=digitSum(N),y=N%k===0;
+ const end=y?`So <b>yes</b>, ${f(N)} is divisible by ${k}.`:`So <b>no</b>, ${f(N)} is not divisible by ${k}.`;
+ const m={2:`Divisible by 2 if the last digit is even. The last digit is ${last}.`,
+  3:`Divisible by 3 if the digits add to a multiple of 3. ${s.split('').join(' + ')} = ${ds}.`,
+  4:`Divisible by 4 if the last two digits are. ${two} ÷ 4 ${two%4?'leaves a remainder':'= '+two/4}.`,
+  5:`Divisible by 5 if it ends in 0 or 5. It ends in ${last}.`,
+  6:`Divisible by 6 if it is divisible by 2 and 3. Last digit ${last} (${last%2?'odd':'even'}); digits add to ${ds}${ds%3?' (not a multiple of 3)':' (a multiple of 3)'}.`,
+  8:`Divisible by 8 if the last three digits are (or halve three times). ${three} ÷ 8 ${three%8?'leaves a remainder':'= '+three/8}.`,
+  9:`Divisible by 9 if the digits add to a multiple of 9. ${s.split('').join(' + ')} = ${ds}.`,
+  10:`Divisible by 10 if it ends in 0. It ends in ${last}.`,
+  25:`Divisible by 25 if it ends in 00, 25, 50 or 75. It ends in ${String(two).padStart(2,'0')}.`};
+ return m[k]+' '+end;
+}
+
+/* ---------- question generators ---------- */
+const G={};
+G.flip=()=>{const t=pickTerm();return{skill:'vocab',term:t,type:'flip'}};
+G.vocab=()=>{const t=pickTerm(),others=shuf(TERMKEYS.filter(x=>x!==t)).slice(0,3);
+ if(Math.random()<.5)return{skill:'vocab',term:t,type:'mc',tag:'Which word?',q:`Which word means: <i>${TERMS[t].d}</i>`,choices:shuf([t,...others].map(x=>({t:x,ok:x===t}))),why:`<b>${t}</b>: ${TERMS[t].d} ${TERMS[t].h} ${TERMS[t].ex()}`};
+ return{skill:'vocab',term:t,type:'mc',tag:'What does it mean?',q:`What does <b>${t}</b> mean?`,choices:shuf([t,...others].map(x=>({t:TERMS[x].d,ok:x===t}))),why:`<b>${t}</b>: ${TERMS[t].d} ${TERMS[t].h} ${TERMS[t].ex()}`}};
+G.roles=()=>{const d=R(3,9),q=R(4,25),r=Math.random()<.5?0:R(1,d-1),N=d*q+r;
+ const roles=[['dividend',N],['divisor',d],['quotient',q]];if(r)roles.push(['remainder',r]);
+ if(new Set(roles.map(x=>x[1])).size<roles.length)return G.roles();
+ const [name]=pick(roles);
+ const sen=Math.random()<.5?`${f(N)} ÷ ${d} = ${q}${r?' R '+r:''}`:`${f(N)} divided by ${d} has quotient ${q}${r?' and remainder '+r:''}`;
+ return{skill:'roles',term:name,type:'mc',tag:'Name the part',q:`In <b>${sen}</b>, which number is the <b>${name}</b>?`,choices:shuf(roles.map(([n,v])=>({t:f(v),ok:n===name}))),
+  why:`${f(N)} is the <b>dividend</b> (being divided), ${d} is the <b>divisor</b> (what you divide by), ${q} is the <b>quotient</b> (the answer)${r?`, and ${r} is the <b>remainder</b> (left over, smaller than ${d})`:''}.`}};
+G.factmult=()=>{const a=R(2,12),k=R(2,12),b=a*k,v=R(0,2),ch=['a factor of','a multiple of','neither'];
+ let x,y,ans,why;
+ if(v===0){x=a;y=b;ans=0;why=`${a} × ${k} = ${b}. ${a} is one of the smaller numbers that multiply to make ${b}, so ${a} is a <b>factor</b> of ${b}.`}
+ else if(v===1){x=b;y=a;ans=1;why=`${a} × ${k} = ${b}. ${b} is the bigger number you get, so ${b} is a <b>multiple</b> of ${a}.`}
+ else{const c=b+R(1,a-1);x=c;y=a;ans=2;why=`${c} ÷ ${a} = ${Math.floor(c/a)} R ${c%a}, so ${c} is not a multiple of ${a}. It is bigger than ${a}, so it can't be a factor of ${a} either: <b>neither</b>.`}
+ return{skill:'factmult',term:ans===1?'multiple':'factor',type:'mc',tag:'Factor or multiple?',q:`Fill in the blank: <b>${x}</b> is ________ <b>${y}</b>.`,choices:ch.map((t,i)=>({t,ok:i===ans})),why}};
+G.divby=()=>{const D=pick([6,8,10,12,14,15,18,20,21,22,24]),fs=factors(D);
+ const mid=fs.filter(x=>x!==1&&x!==D);const right=[1,D,...shuf(mid).slice(0,2)];
+ let nf=3;while(D%nf===0)nf++;const wrong=[nf,D*2,D*3];
+ const thing=pick(['arrows in Leith\'s quiver','horses in the stable','candles for the Gathering of Nobles','sacks of grain in the wagon']);
+ const opts=[...new Set([...right,...wrong])].sort((a,b)=>a-b);
+ return{skill:'divby',term:'divisible by',type:'multi',tag:'Definitely divisible?',remind:`Before you check: did you include 1? Try ${D} ÷ each number.`,q:`The number of ${thing} is divisible by <b>${D}</b>. Which numbers is it <b>definitely</b> divisible by too?<div class="hook" style="font-size:17px">The smallest it could be is just <b>${D}</b>. So test <b>${D} ÷ ☐</b> — pick every number with no remainder.</div>`,choices:opts.map(n=>({t:String(n),ok:D%n===0})),
+  why:`The number could be just ${D}, so test <b>${D} ÷ ☐</b>:<br>${opts.map(n=>D%n===0?`${D} ÷ ${n} = ${D/n} ✓`:n>D?`${D} ÷ ${n} ✗ — ${n} is bigger than ${D}`:`${D} ÷ ${n} = ${Math.floor(D/n)} R ${D%n} ✗`).join('<br>')}<br>So: <b>${fs.filter(x=>opts.includes(x)).join(', ')}</b> — the <b>factors</b> of ${D}. (1 always works.)`}};
+G.remainder=()=>{if(Math.random()<.6){const q=R(3,6),d=R(q+2,10),r=R(q,d-1),N=d*q+r;
+  return{skill:'remainder',term:'remainder',type:'mc',tag:'Remainder rule',remind:'Before you choose: in each one, is the remainder smaller than the divisor?',q:`Both of these multiply back to ${N}. Which one is <b>true</b>?`,choices:shuf([{t:`${N} ÷ ${d} = ${q} R ${r}`,ok:true},{t:`${N} ÷ ${q} = ${d} R ${r}`,ok:false}]),
+   why:`<b>The remainder must be smaller than the divisor.</b><br>${N} ÷ ${q} = ${d} R ${r}: is ${r} smaller than ${q}? <b>No</b> ✗ — another ${q} still fits, so it isn't finished.<br>${N} ÷ ${d} = ${q} R ${r}: is ${r} smaller than ${d}? <b>Yes</b> ✓<br>Multiplying back can't tell them apart — only the remainder rule can.`}}
+ const d=R(3,9),r=R(1,12),y=r<d;
+ return{skill:'remainder',term:'remainder',type:'mc',tag:'Remainder rule',q:`Can a division by <b>${d}</b> have a remainder of <b>${r}</b>?`,choices:[{t:'Yes',ok:y},{t:'No',ok:!y}],
+  why:y?`Yes — ${r} is smaller than ${d}, so it can be left over.`:`No — the remainder must be smaller than the divisor. If ${r} were left, another ${d} would still fit.`}};
+G.identity=()=>{const L=pick(['e','a','k','n','x']),I=`<i>${L}</i>`;
+ const V=[[`${I} ÷ ${I}`,'1','Any number (except 0) divided by itself is 1.'],[`${I} ÷ 1`,L,'Dividing by 1 leaves a number the same.'],
+  [`${I} ÷ (${I} ÷ ${I})`,L,`Parentheses first: ${I} ÷ ${I} = 1. Then ${I} ÷ 1 = ${I}.`],[`(${I} ÷ ${I}) × ${I}`,L,`${I} ÷ ${I} = 1, and 1 × ${I} = ${I}.`],
+  [`0 ÷ ${I}`,'0','Zero shared into any number of groups is still 0.'],[`${I} × 1 ÷ ${I}`,'1',`Left to right: ${I} × 1 = ${I}, then ${I} ÷ ${I} = 1.`],
+  [`${I} − ${I} ÷ ${I}`,`${L} − 1`,`Divide first: ${I} ÷ ${I} = 1, then ${I} − 1.`]];
+ const [e,ans,w]=pick(V);const pool=['1',L,'0',`${L} − 1`,`${L} × ${L}`].filter(x=>x!==ans);
+ const fmt=t=>t.replace(new RegExp('\\b'+L+'\\b','g'),`<i>${L}</i>`);
+ return{skill:'identity',type:'mc',tag:'Letters',q:`Assuming ${I} is not 0, what is <b>${e}</b>?`,choices:shuf([ans,...shuf(pool).slice(0,3)]).map(t=>({t:fmt(t),ok:t===ans,html:1})),why:w}};
+G.value=()=>{const N=R(1,9)*10000+R(1,9)*1000+R(1,9)*10+R(1,9);
+ if(Math.random()<.5){const pos=pick([10000,1000,10,1]),dg=Math.floor(N/pos)%10,val=dg*pos;
+  const opts=[...new Set([val,dg,val*10,pos>1?val/10:val*100])];
+  return{skill:'value',term:'value',type:'mc',tag:'Digit or value?',q:`In <b>${f(N)}</b>, what is the <b>value</b> of the digit ${dg} in the ${({10000:'ten-thousands',1000:'thousands',10:'tens',1:'ones'})[pos]} place?`,choices:shuf(opts.map(v=>({t:f(v),ok:v===val}))),why:`The <b>digit</b> is ${dg}; its <b>value</b> depends on its place: ${dg} × ${f(pos)} = <b>${f(val)}</b>.`}}
+ const small=N%100,big=N-small,bad=Math.floor(N/100);
+ return{skill:'value',term:'value',type:'mc',tag:'Split by value',q:`Which split of <b>${f(N)}</b> keeps every digit's value?`,choices:shuf([{t:`${f(big)} + ${small}`,ok:true},{t:`${f(bad)} + ${small}`,ok:false},{t:`${f(big/10)} + ${small}`,ok:false}]),
+  why:`Add the pieces back up: ${f(big)} + ${small} = ${f(N)} ✓. But ${f(bad)} + ${small} = ${f(bad+small)} — that split chopped the digits and lost their value.`}};
+G.split=()=>{const d=R(3,9),A=R(2,Math.min(12,Math.floor(99/d))),s=R(1,Math.floor(99/d)),big=d*A*1000,N=big+d*s,Q=A*1000+s;
+ return{skill:'split',type:'num',tag:'Split by value',q:`<b>${f(N)} ÷ ${d}</b><br><span class="muted" style="font-size:17px">Estimate first, then split by value.</span>`,ans:Q,
+  why:`Estimate: ${f(big)} ÷ ${d} = ${f(A*1000)} (${String(A*1000).length} digits). Split: ${f(N)} = ${f(big)} + ${d*s} (adds back ✓). Divide each: ${f(A*1000)} + ${s} = <b>${f(Q)}</b>. Check: ${f(Q)} × ${d} = ${f(N)}.`}};
+G.check=()=>{if(Math.random()<.6){const d=R(3,9),q=R(12,99),r=R(0,d-1),N=d*q+r,k=R(0,2);
+  let cq=q,cr=r;if(k===1)cq=q+1;if(k===2&&q>1){cq=q-1;cr=r+d}
+  const back=cq*d+cr,ok=k===0;
+  const why=k===2?`${cq} × ${d} = ${cq*d}, + ${cr} = ${back} — it multiplies back, but the remainder ${cr} isn't smaller than ${d}. Correct: ${q} R ${r}.`:`${cq} × ${d} = ${cq*d}, + ${cr} = ${back}. ${ok?'That matches '+N+' ✓':'That is not '+N+'. Correct: '+q+(r?' R '+r:'')+'.'}`;
+  return{skill:'check',type:'mc',tag:'Check it',q:`Is <b>${N} ÷ ${d} = ${cq}${cr?' R '+cr:''}</b> right? Check by multiplying.`,choices:[{t:'Yes, it\'s right',ok},{t:'No, it\'s wrong',ok:!ok}],why}}
+ const d=R(3,9),q=R(12,140),r=R(1,d-1),N=d*q+r;
+ return{skill:'check',type:'num',tag:'Work backward',q:`A number divided by <b>${d}</b> gives <b>${q} R ${r}</b>. What was the number?`,ans:N,why:`${q} × ${d} = ${q*d}, then add the remainder: ${q*d} + ${r} = <b>${N}</b>.`}};
+G.rules=()=>{const k=pick([2,3,4,5,6,8,9,10,25]),base=R(150,9999);let N=base-base%k;if(Math.random()<.5)N+=R(1,k-1);
+ return{skill:'rules',type:'mc',tag:'Divisibility rules',q:`Is <b>${f(N)}</b> divisible by <b>${k}</b>?`,choices:[{t:'Yes',ok:N%k===0},{t:'No',ok:N%k!==0}],why:ruleWhy(N,k)}};
+G.halve=()=>{const d=pick([4,8]),q=R(12,250),N=d*q,ch=[N,N/2,N/4];if(d===8)ch.push(N/8);
+ return{skill:'halve',type:'num',tag:'Halving',q:`<b>${f(N)} ÷ ${d}</b><br><span class="muted" style="font-size:17px">Halve it ${d===4?'twice':'three times'}.</span>`,ans:q,why:`${ch.map(f).join(' → ')}. So ${f(N)} ÷ ${d} = <b>${f(q)}</b>.`}};
+G.order=()=>{const t=R(0,5);let e,a,w;
+ if(t===0){const x=R(2,10)*2;e=`${x} ÷ (${x} − ${x} ÷ 2)`;a=2;w=`Inside first, divide before subtracting: ${x} ÷ 2 = ${x/2}; ${x} − ${x/2} = ${x/2}; ${x} ÷ ${x/2} = 2.`}
+ else if(t===1){const p=R(10,30),q=R(2,p-1),r=R(2,9);e=`${p} − ${q} + ${r}`;a=p-q+r;w=`+ and − go left to right: ${p} − ${q} = ${p-q}, then + ${r} = ${a}.`}
+ else if(t===2){const q=R(2,6),m=R(2,9),r=R(2,5),p=q*m;e=`${p} ÷ ${q} × ${r}`;a=m*r;w=`× and ÷ go left to right: ${p} ÷ ${q} = ${m}, then × ${r} = ${a}.`}
+ else if(t===3){const b=pick([2,3,4,5]),m=R(2,6),x=b*m,c=R(2,5);e=`${c} × (${x} − ${x} ÷ ${b})`;a=c*(x-m);w=`Parentheses first, ÷ before −: ${x} ÷ ${b} = ${m}; ${x} − ${m} = ${x-m}; ${c} × ${x-m} = ${a}.`}
+ else if(t===4){const p=R(2,20),q=R(2,9),r=R(2,9);e=`${p} + ${q} × ${r}`;a=p+q*r;w=`Multiply first: ${q} × ${r} = ${q*r}, then ${p} + ${q*r} = ${a}.`}
+ else{const r=R(2,6),m=R(2,9),q=R(1,20),p=q+r*m;e=`(${p} − ${q}) ÷ ${r}`;a=m;w=`Parentheses first: ${p} − ${q} = ${p-q}, then ÷ ${r} = ${m}.`}
+ return{skill:'order',type:'num',tag:'Order of operations',q:`<b>${e}</b>`,ans:a,why:w}};
+G.zeros=()=>{const d=R(2,9),qq=R(2,15),fct=d*qq,z=R(1,3);
+ const hv=d===4&&qq>9?` (halve twice: ${fct} → ${fct/2} → ${qq})`:'';
+ if(Math.random()<.5){const N=fct*10**z,a=qq*10**z;return{skill:'zeros',type:'num',tag:'Zeros',q:`<b>${f(N)} ÷ ${d}</b>`,ans:a,why:`Basic fact: ${fct} ÷ ${d} = ${qq}${hv}. Add back the ${z} zero${z>1?'s':''}: <b>${f(a)}</b>. Check: ${f(a)} × ${d} = ${f(N)}.`}}
+ const y=R(1,z),N=fct*10**z,D=d*10**y,a=qq*10**(z-y);
+ return{skill:'zeros',type:'num',tag:'Zeros',q:`<b>${f(N)} ÷ ${f(D)}</b><br><span class="muted" style="font-size:17px">Cross off zeros first.</span>`,ans:a,why:`Cross off ${y} zero${y>1?'s':''} from each: ${f(N/10**y)} ÷ ${d} = <b>${f(a)}</b>. Check: ${f(a)} × ${f(D)} = ${f(N)}.`}};
+G.sums=()=>{const k=pick([3,4,5,9,10,25]),B=R(101,199);let x;do{x=R(20,99)}while((B+x)%k);
+ const w=new Set();while(w.size<3){const y=R(20,99);if((B+y)%k)w.add(y)}
+ return{skill:'sums',type:'mc',tag:'Sums',q:`Which number, added to <b>${B}</b>, makes a sum divisible by <b>${k}</b>?`,choices:shuf([{t:String(x),ok:true},...[...w].map(y=>({t:String(y),ok:false}))]),why:`${B} + ${x} = ${B+x}. ${ruleWhy(B+x,k)} Test each choice the same way.`}};
+G.longdiv=()=>{const d=R(12,35),q=R(102,299),r=R(0,d-1),N=d*q+r;if(N<1000)return G.longdiv();
+ const h=Math.floor(q/100)*100,r1=N-d*h;
+ return{skill:'longdiv',type:'num2',tag:'Long division',labels:['Quotient','Remainder'],q:`<b>${f(N)} ÷ ${d}</b>`,ans:q,ans2:r,chk:{N,f:v=>({q:v[0],d,r:v[1]})},
+  why:`${d} × ${h} = ${f(d*h)}; ${f(N)} − ${f(d*h)} = ${f(r1)}. ${d} × ${q-h} = ${f(d*(q-h))}; ${f(r1)} − ${f(d*(q-h))} = ${r}. Quotient <b>${q}</b>, remainder <b>${r}</b>. Check: ${q} × ${d} + ${r} = ${f(N)} ✓, and ${r} &lt; ${d}.`}};
+G.word=()=>{const t=R(0,4),nm=pick(NAMES);
+ if(t===0){const d=pick([4,8]),q=R(15,160),N=d*q,ch=[N,N/2,N/4];if(d===8)ch.push(N/8);
+  return{skill:'word',type:'num',tag:'Training yard',q:`Leith has ${f(N)} training arrows to share evenly among ${d} quivers. How many arrows go in each quiver?`,ans:q,why:`${f(N)} ÷ ${d}: halve ${d===4?'twice':'three times'}: ${ch.map(f).join(' → ')}. <b>${q}</b> arrows each.`}}
+ if(t===1){const d=R(3,9),A=R(2,Math.min(9,Math.floor(99/d))),s=R(1,9),q=A*1000+s,r=R(1,d-1),N=d*q+r;
+  return{skill:'word',type:'num2',labels:['Each village','Left over'],chk:{N,f:v=>({q:v[0],d,r:v[1]})},tag:'Supply wagon',q:`A supply wagon carries ${f(N)} pounds of grain, shared equally among ${d} villages. Whatever can't be shared stays in the wagon. How many pounds does each village get, and how many stay?`,ans:q,ans2:r,
+   why:`Estimate: ${f(d*A*1000)} ÷ ${d} = ${f(A*1000)}. Split: ${f(N)} = ${f(d*A*1000)} + ${d*s+r}. ${d*s+r} ÷ ${d} = ${s} R ${r}. Each village gets <b>${f(q)}</b>, and <b>${r}</b> stay. Check: ${f(q)} × ${d} + ${r} = ${f(N)}.`}}
+ if(t===2){const d=R(6,12),q=R(8,30),r=R(1,d-1),N=d*q+r;
+  return{skill:'word',type:'num2',labels:['Full tables','Cups left over'],chk:{N,f:v=>({q:v[0],d,r:v[1]})},tag:'Gathering of Nobles',q:`Renna is setting ${N} cups on tables for the Gathering of Nobles, ${d} cups to a table. How many tables are full, and how many cups are left over?`,ans:q,ans2:r,why:`${N} ÷ ${d} = ${q} R ${r}: <b>${q}</b> full tables, <b>${r}</b> cups left. Check: ${q} × ${d} = ${q*d}, + ${r} = ${N}. And ${r} &lt; ${d}.`}}
+ if(t===3){const m=R(1,9)*100+R(1,9),w=R(3,8),a=m*w;
+  return{skill:'word',type:'num',tag:'On the road',q:`Martyn rides ${m} miles each week. How many miles does he ride in ${w} weeks? Split it and do it in your head.`,ans:a,why:`${m} = ${m-m%100} + ${m%100}. ${m-m%100} × ${w} = ${f((m-m%100)*w)}; ${m%100} × ${w} = ${(m%100)*w}. Add: <b>${f(a)}</b>.`}}
+ const k=pick([3,4,5,6,9]),base=R(60,480);let G2=base-base%k;if(Math.random()<.5)G2+=R(1,k-1);
+ return{skill:'word',type:'mc',tag:'Keevan\'s guard',q:`Keevan's guard has ${G2} riders. Can they split into ${k} equal teams with nobody left out?`,choices:[{t:'Yes',ok:G2%k===0},{t:'No',ok:G2%k!==0}],why:`That asks: is ${G2} divisible by ${k}? ${ruleWhy(G2,k)}`}};
+
+
+/* ---------- test review generators ---------- */
+G.orderNest=()=>{const b=pick([2,3,4,5]),m=R(2,6),y=b*m,inner=y-m,k=R(2,5),x=inner*k;
+ return{skill:'order',type:'num',tag:'Order of operations',q:`Evaluate <b>${x} ÷ (${y} − ${y} ÷ ${b})</b>.`,ans:k,why:`Inside the parentheses, divide before subtracting: ${y} ÷ ${b} = ${m}; ${y} − ${m} = ${inner}. Then ${x} ÷ ${inner} = <b>${k}</b>.`}};
+G.blank=()=>{const v=R(0,2);
+ if(v===0){const d=R(3,9),q=R(3,12),r=R(1,d-1),N=d*q+r;return{skill:'blank',type:'num',tag:'Fill in the blank',q:`______ divided by <b>${d}</b> has quotient <b>${q}</b> and remainder <b>${r}</b>. What number goes in the blank?`,ans:N,why:`Work backward: quotient × divisor + remainder = dividend. ${q} × ${d} = ${q*d}, + ${r} = <b>${N}</b>.`}}
+ if(v===1){const d=R(4,9),q=R(3,12),r=R(1,d-1),N=d*q+r;return{skill:'blank',type:'num2',labels:['Quotient','Remainder'],chk:{N,f:v=>({q:v[0],d,r:v[1]})},tag:'Fill in the blanks',q:`<b>${N}</b> divided by <b>${d}</b> has quotient ______ and remainder ______.`,ans:q,ans2:r,why:`${q} × ${d} = ${q*d}, and ${N} − ${q*d} = ${r}. The remainder ${r} is smaller than ${d} ✓. Quotient <b>${q}</b>, remainder <b>${r}</b>.`}}
+ for(let t=0;t<200;t++){const q=R(3,9),d=R(4,10),r=R(3,d-1);if(r<3||r>=d)continue;const N=d*q+r;
+  const opts=[];for(let dd=3;dd<=10;dd++){const rr=N-q*dd;if(rr>=3&&rr<=10&&rr<dd)opts.push(dd)}
+  if(opts.length===1&&opts[0]===d)return{skill:'blank',type:'num2',labels:['Divisor','Remainder'],chk:{N,f:v=>({d:v[0],q,r:v[1]})},tag:'Fill in the blanks',q:`<b>${N}</b> divided by ______ has quotient <b>${q}</b> and remainder ______. Use only numbers from 3 to 10.`,ans:d,ans2:r,why:`Try divisors: ${q} × ${d} = ${q*d}, and ${N} − ${q*d} = ${r}, which is smaller than ${d} ✓. Divisor <b>${d}</b>, remainder <b>${r}</b>. Other divisors give a remainder that is too big or outside 3–10.`}}
+ return G.blank()};
+G.notdiv=()=>{const [a,b]=pick([[2,4],[3,9],[5,10],[4,8],[3,6],[25,50]]),X=b===50?R(100,400):R(40,200);let n=X+1;const tried=[];
+ while(!(n%a===0&&n%b!==0)){tried.push(n);n++}
+ const shown=tried.filter(t=>t%a===0).map(t=>`${t} is divisible by ${b}`);
+ return{skill:'notdiv',type:'num',tag:'Smallest number',q:`What is the smallest number greater than <b>${X}</b> that is divisible by <b>${a}</b> but <b>not</b> by <b>${b}</b>?`,ans:n,why:`Test in order from ${X+1}${shown.length?` (watch out: ${shown.join('; ')})`:''}. The first one that works is <b>${n}</b>: ${n} ÷ ${a} = ${n/a}, and ${n} is not divisible by ${b}.`}};
+G.orderq=()=>{const ests=shuf([10,20,30,40,50,60]).slice(0,3);const items=ests.map(e=>{const D=pick([30,40,50,60,80,100,200]),dv=D+pick([-1,1]),N=e*D+R(-8,8);return{e,txt:`${f(N)} ÷ ${dv}`,how:`${f(e*D)} ÷ ${D} = ${e}`}});
+ const right=items.slice().sort((x,y)=>x.e-y.e).map(x=>x.txt).join(' < ');const opts=new Set([right]);while(opts.size<3)opts.add(shuf(items).map(x=>x.txt).join(' < '));
+ return{skill:'orderq',type:'mc',tag:'Estimate and order',q:`Estimate each quotient. Which shows them from <b>least to greatest</b>?<br><span style="font-size:19px">${items.map(x=>x.txt).join('&nbsp;&nbsp;·&nbsp;&nbsp;')}</span>`,choices:shuf([...opts]).map(t=>({t,ok:t===right})),why:`Round each: ${items.map(x=>`${x.txt} ≈ ${x.how}`).join('; ')}. So <b>${right}</b>.`}};
+G.multirule=()=>{const N=R(42,400)*24+pick([0,0,6,12,3,9]);const ks=[2,3,4,5,6,8,9,10];
+ return{skill:'rules',type:'multi',tag:'Divisibility rules',q:`Choose <b>every</b> number that <b>${f(N)}</b> is divisible by.<div class="hook" style="font-size:17px">Say it as a division: <b>${f(N)} ÷ ☐</b> — use the divisibility rules to test each one.</div>`,choices:ks.map(k=>({t:String(k),ok:N%k===0})),why:ks.map(k=>`<b>${k}</b>: ${N%k===0?'yes':'no'}`).join(' · ')+`. Digits add to ${digitSum(N)}; last two digits ${String(N).slice(-2)}; last three ${String(N).slice(-3)}.`}};
+
+/* ---------- rule check generators (added after the 2026-12-04 retest) ---------- */
+G.rembank=()=>{for(let t=0;t<500;t++){const d=R(5,11),q=R(4,d-1),r=R(q,d-1),N=d*q+r;
+  const sols=[];for(let dd=4;dd<=11;dd++)for(let qq=4;qq<=11;qq++)if(dd!==qq&&dd*qq+r===N&&r<dd)sols.push(dd);
+  if(sols.length!==1)continue;
+  const why=`Both ${d} × ${q} and ${q} × ${d} make ${d*q}, and + ${r} = ${N}. The <b>remainder rule</b> decides which is the divisor: the remainder must be <b>smaller than the divisor</b>. Is ${r} &lt; ${q}? No ✗. Is ${r} &lt; ${d}? Yes ✓. So <b>${N} ÷ ${d} = ${q} R ${r}</b>.`;
+  if(Math.random()<.4)return{skill:'rembank',type:'mc',tag:'Spot the broken rule',remind:'Before you choose: is the remainder smaller than the divisor?',
+   q:`A squire wrote <b>${N} ÷ ${q} = ${d} R ${r}</b>. What's wrong with it?`,
+   choices:shuf([{t:`The remainder ${r} is not smaller than the divisor ${q}. It should be ${N} ÷ ${d} = ${q} R ${r}.`,ok:true},{t:`Nothing — ${d} × ${q} + ${r} = ${N}, so it's right.`,ok:false},{t:`The remainder should be 0.`,ok:false}]),why:why+` (A remainder doesn't have to be 0 — it just has to be smaller than the divisor.)`};
+  return{skill:'rembank',type:'num2',labels:['Divisor','Quotient'],chk:{N,f:v=>({d:v[0],q:v[1],r})},tag:'Remainder puzzle',remind:'Before you check: is the remainder smaller than the divisor?',
+   q:`<b>${N}</b> divided by ______ has quotient ______ and remainder <b>${r}</b>. Use two different numbers from <b>4 to 11</b>.`,ans:d,ans2:q,why}}
+ return G.remainder()};
+G.direction=()=>{const tick=(a,b)=>a%b===0?`${a} ÷ ${b} = ${a/b} ✓`:a<b?`${a} ÷ ${b} ✗ — ${a} is smaller than ${b}, so ${b} doesn't fit into it`:`${a} ÷ ${b} = ${Math.floor(a/b)} R ${a%b} ✗`;
+ if(Math.random()<.5){
+  const K=pick([3,4,5,6,8,9]),small=factors(K).filter(x=>x!==K&&x!==1).concat([1]).slice(0,2),mult=shuf([2,3,4,5,6,7]).slice(0,R(2,3)).map(m=>K*m);
+  let other=[];while(other.length<2){const x=K*R(2,7)+R(1,K-1);if(!other.includes(x))other.push(x)}
+  const opts=[...new Set([...small,K,...mult,...other])].sort((a,b)=>a-b),ok=opts.filter(x=>x%K===0);
+  return{skill:'direction',type:'multi',tag:'Divisible by',remind:'Before you check: try each number. Does it divide by '+K+' with nothing left over?',
+   q:`Which numbers are <b>divisible by ${K}</b>?<div class="hook" style="font-size:17px">Say it as a division: <b>☐ ÷ ${K}</b><br>Pick every number you can divide by ${K} with <b>no remainder</b>.</div>`,choices:opts.map(n=>({t:String(n),ok:n%K===0})),
+   why:`Test each one as <b>☐ ÷ ${K}</b>:<br>${opts.map(n=>tick(n,K)).join('<br>')}<br>So the answers are <b>${ok.join(', ')}</b>. Numbers divisible by ${K} are ${K} or bigger — they are the <b>multiples</b> of ${K}.`}}
+ const N=pick([12,16,18,20,24,30,36,40]),fs=factors(N),pickF=[...new Set([1,N,...shuf(fs.filter(x=>x!==1&&x!==N)).slice(0,3)])];
+ let nf=[];for(let x=3;nf.length<2&&x<N;x++)if(N%x&&!nf.includes(x)&&Math.random()<.5)nf.push(x);if(!nf.length)nf.push(N-1);
+ const opts=[...new Set([...pickF,...nf,N*2,N*3])].sort((a,b)=>a-b),ok=opts.filter(x=>N%x===0);
+ return{skill:'direction',type:'multi',tag:'Divisible by',remind:`Before you check: try ${N} ÷ each number. Nothing left over?`,
+  q:`<b>${N}</b> is divisible by which numbers?<div class="hook" style="font-size:17px">Say it as a division: <b>${N} ÷ ☐</b><br>Pick every number that ${N} can be divided by with <b>no remainder</b>.</div>`,choices:opts.map(n=>({t:String(n),ok:N%n===0})),
+  why:`Test each one as <b>${N} ÷ ☐</b>:<br>${opts.map(n=>tick(N,n)).join('<br>')}<br>So the answers are <b>${ok.join(', ')}</b>. They are all ${N} or smaller — the <b>factors</b> of ${N}. (1 always works.)`}};
+const DRULE={2:'Divisible by 2: the last digit is even.',4:'Divisible by 4: the last two digits are divisible by 4.',5:'Divisible by 5: it ends in 0 or 5.',8:'Divisible by 8: the last three digits are divisible by 8.',10:'Divisible by 10: it ends in 0.',25:'Divisible by 25: it ends in 00, 25, 50 or 75.'};
+G.digits=()=>{for(let t=0;t<600;t++){const [a,b]=pick([[4,25],[25,4],[4,8],[5,10],[2,4]]),z=R(1,2),ds=[...Array(z).fill(0),...Array.from({length:4-z},()=>R(1,9))];
+  const perms=new Set();const go=(pre,rest)=>{if(!rest.length){perms.add(pre);return}rest.forEach((x,i)=>go(pre+x,rest.filter((_,j)=>j!==i)))};go('',ds);
+  const fits=s=>+s%a===0&&+s%b!==0,all=[...perms].filter(fits),valid=all.filter(s=>s[0]!=='0').map(Number).sort((x,y)=>x-y),trap=all.filter(s=>s[0]==='0');
+  if(valid.length<1||valid.length>3||!trap.length)continue;
+  const shown=shuf(ds.slice()).sort((x,y)=>x-y);
+  return{skill:'digits',type:'num',tag:'Arrange the digits',remind:'Before you check: does your number start with 0? A 4-digit number can\'t.',
+   q:`Use each digit once — <b>${shown.join(', ')}</b> — to make a <b>4-digit</b> number that is divisible by <b>${a}</b> but <b>not</b> by <b>${b}</b>.`,ans:valid[0],alts:valid,
+   why:`${DRULE[a]} ${DRULE[b]} Watch out: ${trap[0][0]},${trap[0].slice(1)} fits the rules, but a 4-digit number <b>can't start with 0</b>. ${valid.length>1?'Answers that work':'The answer'}: <b>${valid.map(f).join(' or ')}</b>.`}}
+ return G.notdiv()};
+G.orderTrap=()=>{const v=R(0,2);
+ if(v===0)return G.orderNest();
+ if(v===1){const z=R(2,6),y=z*R(2,6),x=y+R(3,20),ans=x-y/z;return{skill:'order',type:'num',tag:'Order of operations',remind:'Before you check: did you divide before subtracting?',q:`Evaluate <b>${x} − ${y} ÷ ${z}</b>.`,ans,why:`Divide before subtracting: ${y} ÷ ${z} = ${y/z}. Then ${x} − ${y/z} = <b>${ans}</b>.`}}
+ const c=R(2,5),b=c*R(2,6),a=R(1,9),d=R(2,5),ans=(a+b/c)*d;
+ return{skill:'order',type:'num',tag:'Order of operations',remind:'Before you check: inside the parentheses, did you divide before adding?',q:`Evaluate <b>(${a} + ${b} ÷ ${c}) × ${d}</b>.`,ans,why:`Inside the parentheses, divide first: ${b} ÷ ${c} = ${b/c}; ${a} + ${b/c} = ${a+b/c}. Then × ${d} = <b>${ans}</b>.`}};
+const RULE_SEQ=['rembank','direction','orderTrap','digits','direction','rembank','digits','orderTrap'];
+const TEST_SEQ=['orderNest','identity','split','longdiv','blank','notdiv','divby','orderq','sums','multirule'];
+const DEF_SKILLS=['vocab','roles','factmult','divby','remainder','identity','value'];
+const MIX_SKILLS=['split','check','rules','halve','order','zeros','sums','longdiv','word','rembank','direction','digits'];
+const SKILL_NAMES={vocab:'Word meanings',roles:'Parts of a division',factmult:'Factor or multiple',divby:'Definitely divisible',remainder:'Remainder rule',identity:'Letters (e ÷ e)',value:'Digit vs value',split:'Splitting by value',check:'Checking division',rules:'Divisibility rules',halve:'Halving',order:'Order of operations',zeros:'Zeros',sums:'Divisible sums',longdiv:'Long division',word:'Word problems',blank:'Quotient and remainder blanks',notdiv:'Smallest-number puzzles',orderq:'Estimate and order',rembank:'Remainder puzzles',direction:'Divisible-by direction',digits:'Arrange the digits'};
+const REGIONS=[{n:'Hall of Words',s:['vocab','roles','factmult','divby'],x:110,y:92},{n:'Remainder Ford',s:['remainder','check','longdiv'],x:250,y:200},{n:'Splitting Stones',s:['value','split','zeros'],x:385,y:110},{n:'Rule Ridge',s:['rules','sums'],x:500,y:215},{n:'Order Road',s:['order','halve','identity'],x:300,y:300},{n:'Village Tales',s:['word'],x:495,y:60}];
+const RANKS=[[0,'Recruit'],[40,'Scout'],[120,'Rider'],[250,'Captain'],[450,'Lord of Acktar']];
+
+/* ---------- state + saving ---------- */
+const LKEY='acktar-progress-v1';
+let S={points:0,skills:{},terms:{},lastWarm:'',sessions:0,updated:0,log:[]};
+try{const l=JSON.parse(localStorage.getItem(LKEY)||'null');if(l&&typeof l==='object')S=Object.assign(S,l)}catch(e){}
+if(!Array.isArray(S.log))S.log=[];
+let storeOK=false;try{localStorage.setItem('acktar-test','1');storeOK=localStorage.getItem('acktar-test')==='1';localStorage.removeItem('acktar-test')}catch(e){}
+let ref=null,busy=false,again=false;
+function setNote(){$('#savenote').textContent=ref?'Progress is saved to the signed-in account.':storeOK?'Progress is saved in this browser on this device. Clearing this browser\'s history and website data would erase it.':'This browser isn\'t letting the page save. Progress and the parent report will be lost if the page is closed or reloaded.'}
+setNote();
+const FOCUS={vocab:2,roles:2,divby:3,remainder:3,identity:2,sums:2,longdiv:2,factmult:2,rembank:3,direction:3,digits:2};
+const sk=k=>S.skills[k]||(S.skills[k]={a:0,c:0,m:0,w:FOCUS[k]||0});
+const tm=k=>S.terms[k]||(S.terms[k]={a:0,c:0,w:0});
+async function pushRemote(){if(!ref)return;if(busy){again=true;return}busy=true;
+ try{await ref.set(JSON.parse(JSON.stringify(S)));setNote()}catch(e){if(e&&e.code==='invalid_argument'){ref=null;setNote()}}
+ busy=false;if(again){again=false;pushRemote()}}
+function save(){S.updated=Date.now();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}pushRemote()}
+function cleanNum(v){return typeof v==='number'&&isFinite(v)?v:0}
+function adopt(d){if(!d||typeof d!=='object')return;if(cleanNum(d.updated)<=S.updated)return;
+ const n={points:cleanNum(d.points),sessions:cleanNum(d.sessions),updated:cleanNum(d.updated),lastWarm:typeof d.lastWarm==='string'?d.lastWarm.slice(0,10):'',skills:{},terms:{}};
+ for(const k of Object.keys(SKILL_NAMES)){const s=d.skills&&d.skills[k];if(s)n.skills[k]={a:cleanNum(s.a),c:cleanNum(s.c),m:Math.min(5,cleanNum(s.m)),w:cleanNum(s.w)}}
+ for(const k of TERMKEYS){const s=d.terms&&d.terms[k];if(s)n.terms[k]={a:cleanNum(s.a),c:cleanNum(s.c),w:cleanNum(s.w)}}
+ n.log=Array.isArray(d.log)?d.log.slice(-600).filter(e=>e&&typeof e==='object').map(e=>({t:cleanNum(e.t),type:typeof e.type==='string'?e.type.slice(0,10):undefined,m:String(e.m||'').slice(0,5),s:String(e.s||'').slice(0,20),q:String(e.q||'').slice(0,300),a:String(e.a||'').slice(0,200),c:String(e.c||'').slice(0,300),ok:e.ok?1:0,start:cleanNum(e.start),score:cleanNum(e.score),n:cleanNum(e.n),ms:cleanNum(e.ms),len:cleanNum(e.len),avg:cleanNum(e.avg),won:e.won?1:0,who:RIVALS.some(r=>r.n===e.who)?e.who:undefined})):[];
+ for(const k of ['speed','room','badges','facts'])if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))n[k]=JSON.parse(JSON.stringify(d[k]));
+ for(const k of ['earned','certs','days'])if(Array.isArray(d[k]))n[k]=JSON.parse(JSON.stringify(d[k])).slice(-400);
+ for(const k of ['run','bestRun','comebacks','warmN','sprintBest','bestStreak','streak','rulePerf','lastBackup','restoredAt'])n[k]=cleanNum(d[k]);if(typeof d.rankSeen==='string')n.rankSeen=d.rankSeen.slice(0,20);
+ S=n;if(typeof ensureX==='function')ensureX();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
+(async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;
+ const id=await user.id();if(!id)return;const r=db.doc('data/users/'+id+'/progress');
+ const timer=setTimeout(()=>{$('#savenote').textContent='Saved progress can\'t be reached yet — saving on this device for now.'},10000);
+ const snap=await r.get();clearTimeout(timer);
+ if(snap.exists){const before=S.updated;adopt(snap.data());if(S.updated!==before&&view==='home')home()}
+ ref=r;pushRemote()}catch(e){}})();
+
+function rankInfo(){let i=0;while(i<RANKS.length-1&&S.points>=RANKS[i+1][0])i++;const cur=RANKS[i],nx=RANKS[i+1];
+ return{name:cur[1],next:nx?nx[1]:null,pct:nx?(S.points-cur[0])/(nx[0]-cur[0]):1,need:nx?nx[0]-S.points:0}}
+function drawRank(){const r=rankInfo();$('#rank').innerHTML=`<div><b>${r.name}</b><small>${r.next?`${r.need} to ${r.next}`:'Highest rank reached'} · ${S.points} point${S.points===1?'':'s'}${S.streak?` · ${S.streak}-day streak`:''}</small><div class="bar"><i style="width:${Math.round(r.pct*100)}%"></i></div></div>`}
+
+/* ---------- weighted picking ---------- */
+function wpick(keys,wf){const ws=keys.map(wf),tot=ws.reduce((a,b)=>a+b,0);let x=Math.random()*tot;for(let i=0;i<keys.length;i++){x-=ws[i];if(x<=0)return keys[i]}return keys[keys.length-1]}
+const skW=k=>{const s=sk(k);return 1+s.w+(5-s.m)*.5};
+function pickTerm(){return wpick(TERMKEYS,k=>1+tm(k).w*1.5+(tm(k).a?0:1))}
+
+/* ---------- views ---------- */
+let view='home';
+function regionPct(r){return r.s.reduce((a,k)=>a+sk(k).m,0)/(r.s.length*5)}
+function home(){view='home';keyH=null;stopTimers();drawRank();
+ const needWarm=S.lastWarm!==today();
+ const mapPts=REGIONS.map(r=>[r.x,r.y]);
+ const path='M'+[[110,92],[250,200],[300,300],[385,110],[500,215],[495,60]].map(p=>p.join(' ')).join(' L');
+ const marks=REGIONS.map(r=>{const p=regionPct(r),c=2*Math.PI*24;return`<g transform="translate(${r.x} ${r.y})"><circle r="24" fill="#efe5cf" stroke="#2a241d" stroke-width="2"/><circle r="24" fill="none" stroke="#9b2c2c" stroke-width="6" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90)"/><text y="6" text-anchor="middle" font-family="Cinzel,serif" font-size="15" font-weight="700" fill="#2a241d">${Math.round(p*100)}</text><text y="44" text-anchor="middle" font-family="Cinzel,serif" font-size="14" font-weight="700" fill="#2a241d">${r.n}</text></g>`}).join('');
+ const hills=[[40,330,70],[150,335,90],[430,335,80],[560,330,60],[600,250,50],[30,210,45]].map(([x,y,h])=>`<path d="M${x-h} ${y} L${x} ${y-h} L${x+h} ${y} Z" fill="#cdbb92" stroke="#8b7a58"/><path d="M${x} ${y-h} L${x+h*.35} ${y-h*.6} L${x+h*.1} ${y-h*.55} Z" fill="#f4ecd8"/>`).join('');
+ app.innerHTML=`${(!S.points&&!S.restoredAt)?`<div class="card" style="margin-bottom:14px;border:3px solid var(--red)"><h2 style="margin-top:0">Welcome back! Bring back your badges first</h2><p class="def">${EMBED?'Safari erases this app\'s saved progress whenever it fully closes. ':''}If you've practiced before, paste your latest save code (Dad has it — it's at the end of your last report) to bring back your rank, points and badges.</p><div class="actions"><button class="btn" id="m-wb">Restore my progress</button></div></div>`:''}<div class="home">
+  <section class="card map"><svg viewBox="0 0 620 360" role="img" aria-label="Map of your six training regions with progress">
+   <rect x="2" y="2" width="616" height="356" rx="14" fill="#e9dcbd" stroke="#8b7a58" stroke-width="2"/>
+   <path d="M0 250 C120 220 180 280 300 250 S480 180 620 230" fill="none" stroke="#8fa7b3" stroke-width="10" opacity=".55"/>
+   ${hills}
+   <path d="${path}" fill="none" stroke="#7a6a4c" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+   ${marks}
+   <text x="590" y="340" text-anchor="end" font-family="Cinzel,serif" font-size="13" fill="#6b6052">Numbers show % mastered</text>
+  </svg></section>
+  <section class="modes">
+   <button class="mode warm" id="m-warm"><h3>${needWarm?'Start with today\'s warm-up':'Warm-up'}</h3>Review a few words, watch a problem solved step by step, and some Acktar trivia. Nothing is graded.</button>
+   <button class="mode" id="m-def"><h3>Definitions focus</h3>Flip cards and quick questions on the key words: dividend, divisor, quotient, factor, multiple, divisible by…</button>
+   <button class="mode" id="m-mix"><h3>Mixed practice</h3>Splitting, checking, divisibility, long division and word problems, with the words mixed in.</button>
+   <button class="mode" id="m-rule"><h3>Rule Check</h3>8 quick puzzles: the remainder must be smaller than the divisor, which way "divisible by" goes, no number starts with 0, and ÷ before − inside parentheses.</button>
+   <button class="mode" id="m-test"><h3>Full review</h3>10 questions, one of each kind of Division question, with fresh numbers every time.</button>
+   <button class="mode" id="m-speed"><h3>Speed training</h3>Lightning Chain, Around the Room races and Fact Sprint — quick rounds to think faster.</button>
+   <button class="mode" id="m-hall"><h3>Hall of Honors</h3>${Object.values(S.badges).reduce((a,b)=>a+b,0)} of ${BADGES.length*3} badge levels earned · ${S.certs.length} certificate${S.certs.length===1?'':'s'}</button>
+  </section></div>
+  <div class="regions">${REGIONS.map(r=>`<div><b>${r.n}</b><br>${r.s.map(k=>SKILL_NAMES[k]).join(' · ')}</div>`).join('')}</div>
+  <div class="row" style="margin-top:10px;align-items:center"><button class="ghost" id="m-par">For parents: progress report</button><button class="ghost" id="m-save">Save or restore progress</button><span class="muted" style="font-size:14px">${S.lastBackup?'Last saved: '+new Date(S.lastBackup).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Not saved yet — tap Save so your badges are safe'}</span></div>`;
+ $('#m-warm').onclick=()=>warmup();$('#m-def').onclick=()=>session('def');$('#m-mix').onclick=()=>session('mix');$('#m-par').onclick=()=>report('today');$('#m-speed').onclick=speedHub;$('#m-test').onclick=()=>session('test');$('#m-rule').onclick=()=>session('rule');$('#m-save').onclick=saveView;const wb=document.getElementById('m-wb');if(wb)wb.onclick=saveView;$('#m-hall').onclick=hall;
+ if(needWarm&&S.points+S.sessions>0)$('#m-warm').focus()}
+
+/* ---------- warm-up ---------- */
+const TRIVIA=[
+ ['Which Blades of Acktar book comes first?','<b>Dare</b> — first published in 2015.'],
+ ['Put the books in order.','Dare, Deny, Defy, Destroy (book 3.5), Deliver, Decree.'],
+ ['Destroy is numbered 3.5. Between which two books does it fit?','Between <b>Defy</b> (3) and <b>Deliver</b> (4).'],
+ ['Who wrote the series?','<b>Tricia Mingerink</b>, a book-loving, horse-riding author from Michigan.'],
+ ['What kind of book is Decree?','A <b>collection of novellas and short stories</b> set in Acktar, not one long novel.'],
+ ['In Defy, where does Leith flee?','Into the <b>Sheered Rock Hills</b>.'],
+ ['Which book is about a prince who was supposed to die?','<b>Destroy</b>, book 3.5.'],
+ ['Math meets Acktar: counting Destroy, how many books are in the series? Is that number divisible by 3?','<b>6</b> books — and yes, 6 ÷ 3 = 2.']];
+function worked(){const k=wpick(['split','longdiv','divby','remainder','identity','check'],skW);
+ if(k==='split'){const d=R(3,9),A=R(2,Math.min(12,Math.floor(99/d))),s=R(1,Math.floor(99/d)),big=d*A*1000,N=big+d*s,Q=A*1000+s;
+  return{t:`${f(N)} ÷ ${d}`,steps:[['Estimate',`${f(big)} ÷ ${d} = ${f(A*1000)}, so the answer has ${String(A*1000).length} digits.`],['Split by value',`${f(N)} = ${f(big)} + ${d*s}`],['Check the split',`${f(big)} + ${d*s} = ${f(N)} ✓ The pieces add back up.`],['Divide each piece',`${f(big)} ÷ ${d} = ${f(A*1000)} and ${d*s} ÷ ${d} = ${s}`],['Add',`${f(A*1000)} + ${s} = ${f(Q)}`],['Compare',`${f(Q)} has ${String(Q).length} digits, like the estimate ✓`],['Check by multiplying',`${f(Q)} × ${d} = ${f(N)} ✓`]]}}
+ if(k==='longdiv'){const d=R(12,35),q=R(102,299),r=R(1,d-1),N=d*q+r,h=Math.floor(q/100)*100,r1=N-d*h,t=Math.floor((q-h)/10)*10,r2=r1-d*t,o=q-h-t;
+  return{t:`${f(N)} ÷ ${d}`,steps:[['Estimate',`${d} × ${h} = ${f(d*h)}, which fits. ${d} × ${h+100} = ${f(d*(h+100))}, too big. So the quotient is in the ${h}s.`],['Take away the hundreds',`${f(N)} − ${f(d*h)} = ${f(r1)}`],['Take away the tens',`${d} × ${t} = ${f(d*t)}; ${f(r1)} − ${f(d*t)} = ${r2}`],['Take away the ones',`${d} × ${o} = ${d*o}; ${r2} − ${d*o} = ${r}`],['Read the answer',`Quotient ${h} + ${t} + ${o} = ${q}, remainder ${r}`],['Is the remainder smaller than the divisor?',`${r} &lt; ${d} ✓`],['Check by multiplying',`${q} × ${d} = ${f(q*d)}, + ${r} = ${f(N)} ✓`]]}}
+ if(k==='divby'){const D=pick([12,18,20,22]);return{t:`A number is divisible by ${D}. What else must it be divisible by?`,steps:[['List the factor pairs of '+D,pairs(D)],['So its factors are',factors(D).join(', ')],['Why they all work','If the number is made of groups of '+D+', each group can be split evenly by any factor of '+D+'.'],['What about bigger numbers?',`The number could be just ${D}. ${D} isn't divisible by ${D*2}, so ${D*2} is not a sure thing.`],['Answer',`Definitely divisible by ${factors(D).join(', ')}.`]]}}
+ if(k==='remainder'){const q=R(3,5),d=R(q+2,9),r=R(q,d-1),N=d*q+r;return{t:`${N} divided by ___ has quotient ___ and remainder ${r}`,steps:[['Try both ways',`${d} × ${q} = ${d*q} and ${q} × ${d} = ${d*q}. Either way, + ${r} = ${N}.`],['Use the remainder rule','The remainder must be smaller than the divisor.'],['Test the divisor '+q,`Is ${r} &lt; ${q}? No — another ${q} would still fit. ✗`],['Test the divisor '+d,`Is ${r} &lt; ${d}? Yes ✓`],['Answer',`${N} ÷ ${d} = ${q} R ${r}`]]}}
+ if(k==='identity'){return{t:'e ÷ (e ÷ e), when e is not 0',steps:[['Parentheses first','e ÷ e'],['Anything (except 0) divided by itself','e ÷ e = 1'],['Rewrite','e ÷ 1'],['Dividing by 1 changes nothing','e ÷ 1 = e'],['Answer','e']]}}
+ const d=R(3,9),q=R(12,60),r=R(1,d-1),N=d*q+r;return{t:`Check: ${N} ÷ ${d} = ${q} R ${r}`,steps:[['Multiply quotient × divisor',`${q} × ${d} = ${q*d}`],['Add the remainder',`${q*d} + ${r} = ${N}`],['Compare to the dividend',`${N} = ${N} ✓`],['Remainder smaller than the divisor?',`${r} &lt; ${d} ✓ — it's right.`]]}}
+function warmup(){view='warm';
+ const terms=shuf(TERMKEYS).sort((a,b)=>(tm(b).w-tm(a).w)||(tm(a).a-tm(b).a)).slice(0,3);
+ const tv=shuf(TRIVIA);
+ const cards=[{k:'intro'},{k:'keys'},{k:'rrule'},...terms.slice(0,2).map(t=>({k:'term',t})),{k:'trivia',v:tv[0]},{k:'work',w:worked()},{k:'term',t:terms[2]},{k:'trivia',v:tv[1]},{k:'end'}];
+ let i=0,stepN=1,shown=false;
+ S.lastWarm=today();S.warmN++;markDay();S.log.push({t:Date.now(),type:'warm'});award();save();let freshW=null;
+ function draw(){const c=cards[i];let h='';
+  if(c.k==='keys')h=`<div class="card"><span class="tag">The two sentences to know by heart</span><h2>Say these out loud</h2>${KEYLINES}<p class="def">Every division word fits in the first sentence. Every factor and multiple question fits in the second. <b>Divisible by</b> means the remainder is 0.</p><div class="ex">56 ÷ 8 = 7: 56 is the dividend, 8 the divisor, 7 the quotient. And 8 × 7 = 56: 8 and 7 are factors, 56 is the multiple — so 56 is divisible by 8.</div></div>`;
+  if(c.k==='rrule'){if(!c.ex){const q=R(4,7),d=R(q+2,11),r=R(q,d-1);c.ex={q,d,r,N:d*q+r}}const e=c.ex;
+   h=`<div class="card"><span class="tag">The Remainder Rule</span><h2>The remainder must be smaller than the divisor</h2>
+   <div class="ex" style="font-size:20px">${e.N} ÷ ${e.q} = ${e.d} R ${e.r} <b style="color:#9b2c2c">✗</b> — ${e.r} is <b>not</b> smaller than ${e.q}. Another ${e.q} still fits!<br>${e.N} ÷ ${e.d} = ${e.q} R ${e.r} <b style="color:#3d6b47">✓</b> — ${e.r} is smaller than ${e.d}.</div>
+   <div class="hook">Renna is setting cups on tables, ${e.q} cups to a table. If ${e.r} cups are left over, she can fill another table — she isn't finished yet.</div>
+   <p class="def">Every time you write <b>R</b>, ask: <b>is the remainder smaller than the divisor?</b> Multiplying back can't catch this — both answers multiply back to ${e.N}.</p></div>`}
+  if(c.k==='intro')h=`<div class="card"><h2>Today's warm-up</h2><p class="def">A few words to review, one problem solved step by step, and a little Acktar trivia. Nothing here is graded — just read and think.</p><p class="muted">Use Next, or the → key.</p></div>`;
+  if(c.k==='term')h=`<div class="card"><span class="tag">Word to know</span><h2>${c.t}</h2><p class="def" style="font-size:22px"><b>${TERMS[c.t].d}</b></p><div class="hook">${TERMS[c.t].h}</div><div class="ex">${TERMS[c.t].ex()}</div></div>`;
+  if(c.k==='trivia')h=`<div class="card trivia"><span class="tag" style="color:#e7a39c">Acktar trivia</span><h2>${c.v[0]}</h2>${shown?`<p class="def">${c.v[1]}</p>`:`<div class="actions"><button class="btn" id="reveal">Show answer</button></div>`}</div>`;
+  if(c.k==='work')h=`<div class="card"><span class="tag">Watch it solved</span><h2>${c.w.t}</h2><ol class="steps">${c.w.steps.slice(0,stepN).map(([a,b],j)=>`<li><span>${j+1}</span><div><b>${a}</b><br>${b}</div></li>`).join('')}</ol>${stepN<c.w.steps.length?`<div class="actions"><button class="btn" id="nstep">Next step (${stepN} of ${c.w.steps.length})</button></div>`:''}</div>`;
+  if(c.k==='end')h=`<div class="card"><h2>Warmed up. Ready?</h2><p class="def">Pick how you want to train.</p><div class="actions"><button class="btn" id="go-def">Definitions focus</button><button class="btn" id="go-mix">Mixed practice</button><button class="btn2" id="go-home">Back to the map</button><button class="btn2" id="go-more">Another warm-up</button></div>${freshW===null?(freshW=freshHTML()):freshW}</div>`;
+  app.innerHTML=h+`<div class="wu-nav"><button class="btn2" id="wb" ${i===0?'disabled':''}>← Back</button><span class="muted" style="align-self:center">${i+1} of ${cards.length}</span>${i<cards.length-1?'<button class="btn" id="wn">Next →</button>':'<span></span>'}</div>`;
+  const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
+  on('wb',()=>go(-1));on('wn',()=>go(1));on('reveal',()=>{shown=true;draw()});on('nstep',()=>{stepN++;draw()});
+  on('go-def',()=>session('def'));on('go-mix',()=>session('mix'));on('go-home',home);on('go-more',warmup)}
+ function go(n){const c=cards[i];if(n>0&&c.k==='work'&&stepN<c.w.steps.length){stepN++;draw();return}if(n>0&&c.k==='trivia'&&!shown){shown=true;draw();return}
+  i=Math.max(0,Math.min(cards.length-1,i+n));stepN=1;shown=false;draw()}
+ keyH=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(i<cards.length-1)go(1)}else if(e.key==='ArrowLeft')go(-1)};
+ draw()}
+
+/* ---------- practice session ---------- */
+let keyH=null;
+document.addEventListener('keydown',e=>{if(keyH&&!(e.target.tagName==='INPUT'&&e.key!=='Enter'))keyH(e)});
+function makeQ(mode,n){
+ if(mode==='test')return G[TEST_SEQ[n%TEST_SEQ.length]]();
+ if(mode==='rule')return G[RULE_SEQ[n%RULE_SEQ.length]]();
+ if(mode==='def'){const k=wpick(DEF_SKILLS,skW);if(k==='vocab')return Math.random()<.45?G.flip():G.vocab();return G[k]()}
+ if(n%3===2){const k=wpick(DEF_SKILLS,skW);return k==='vocab'?G.vocab():G[k]()}
+ return G[wpick(MIX_SKILLS,skW)]()}
+function session(mode){view='sess';let gate=null,gTries=0,gFixed=false,inVals=[];const LEN=mode==='rule'?8:10,res=[],t0=Date.now();let n=0,q=null,done=false,sel=new Set(),flipped=false;
+ let padOpen=window.matchMedia('(min-width:901px)').matches||window.matchMedia('(pointer:coarse)').matches;
+ const missed={};
+ function logQ(ok,given){const qt=q.type==='flip'?'Flip card: '+q.term:strip(q.q);let right;
+  if(q.type==='flip')right=TERMS[q.term].d;else if(q.choices)right=q.choices.filter(c=>c.ok).map(c=>strip(c.t)).join(', ');
+  else if(q.alts)right=q.alts.map(f).join(' or ');else if(q.type==='num2')right=(q.labels||[]).map((l,i)=>l+' '+f(i?q.ans2:q.ans)).join(', ');else right=f(q.ans);
+  S.log.push({t:Date.now(),m:mode,s:q.skill,q:qt.slice(0,300),a:String(given).slice(0,200),c:right.slice(0,300),ok:ok?1:0});
+  if(S.log.length>600)S.log.splice(0,S.log.length-600)}
+ function score(ok,given){logQ(ok,given);done=true;res.push(ok);const s=sk(q.skill);s.a++;if(ok&&s.w>=3)S.comebacks++;runTick(ok);markDay();
+  if(ok){s.c++;s.m=Math.min(5,s.m+1);s.w=Math.max(0,s.w-1);S.points++}else{s.m=Math.max(0,s.m-1);s.w+=2;missed[q.skill]=1}
+  if(q.term){const t=tm(q.term);t.a++;if(ok){t.c++;t.w=Math.max(0,t.w-1)}else t.w+=2}
+  save();drawRank()}
+ function next(){if(n>=LEN){summary();return}q=makeQ(mode,n);n++;done=false;sel=new Set();flipped=false;strokes=[];vz={s:1,x:0,y:0};gate=null;gTries=0;gFixed=false;inVals=[];padFull=false;document.body.style.overflow='';draw();
+  const inp=document.querySelector('.inp input');if(inp&&!window.matchMedia('(pointer:coarse)').matches)inp.focus()}
+ function body(){
+  if(q.type==='flip'){const t=TERMS[q.term];
+   return `<div class="flip"><span class="tag">Flip card · say it before you flip</span><div class="term">${q.term}</div>${flipped?`<p class="def" style="margin-top:16px;font-size:22px"><b>${t.d}</b></p><div class="hook">${t.h}</div><div class="ex">${t.ex()}</div>`:''}</div>
+   <div class="actions">${!flipped?'<button class="btn" id="flipb">Flip (space)</button>':done?'':'<button class="btn2" id="nyet">Not yet (1)</button><button class="btn" id="gotit">Got it (2)</button>'}</div>`}
+  let h=`<span class="tag">${q.tag||''}</span><div class="qtext">${q.q}</div>${q.remind&&!done?`<div class="hook" style="font-size:16px">${q.remind}</div>`:''}`;
+  if(q.type==='mc'||q.type==='multi'){h+=`<div class="choices">${q.choices.map((c,i)=>{let cl='';if(done){if(q.type==='multi')cl=c.ok&&sel.has(i)?'right':c.ok?'missed':sel.has(i)?'wrong':'';else if(c.ok)cl='right';else if(sel.has(i))cl='wrong'}else if(sel.has(i))cl='sel';return`<button data-i="${i}" class="${cl}" ${done?'disabled':''}><span class="k">${i+1}</span><span>${c.t}</span>${done&&q.type==='multi'?`<span class="mk">${c.ok&&sel.has(i)?'✓ you chose it':c.ok?'Missed — this one counts':sel.has(i)?'✗ doesn\'t belong':''}</span>`:''}</button>`}).join('')}</div>`;
+   if(q.type==='multi'&&!done)h+=`<div class="actions"><button class="btn" id="chk">Check my choices</button></div>`;
+   if(q.type==='mc'&&!done)h+=`<div class="actions" style="align-items:center"><button class="btn" id="chk1" ${sel.size?'':'disabled'}>Check my answer</button><span class="muted" style="font-size:14px">${sel.size?'Or tap your answer again.':'Tap an answer, then Check — or tap it twice.'}</span></div>`}
+  if(q.type==='num'||q.type==='num2'){const labs=q.labels||['Answer'];
+   h+=`<form class="inp" id="frm" autocomplete="off">${labs.map((l,i)=>`<div><label for="a${i}">${l}</label><input id="a${i}" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" ${done?'disabled':''}></div>`).join('')}</form>`;
+   if(!done&&gate){const c=q.chk.f(inVals.map(Number));h+=`<div class="gate" id="gate"><h3 class="cz" style="font-size:19px;margin:0 0 8px">Check it before you submit</h3>
+    <div class="grow"><b>1. Multiply back:</b> ${c.q} × ${c.d} + ${c.r} = <input id="g1" type="text" inputmode="numeric" autocomplete="off" value="${esc(gate.g1||'')}" style="width:120px"></div>
+    <div class="grow"><b>2.</b> Is the remainder <b>${c.r}</b> smaller than the divisor <b>${c.d}</b>? <button type="button" class="${gate.yn==='y'?'btn':'btn2'}" data-g="y">Yes</button> <button type="button" class="${gate.yn==='n'?'btn':'btn2'}" data-g="n">No</button></div>
+    ${gate.msg?`<p class="gmsg">${gate.msg}</p>`:''}<div class="actions"><button class="btn" id="gsub">Submit (Enter)</button></div></div>`}
+   else if(!done)h+='<div class="actions"><button class="btn" id="sub">Check (Enter)</button></div>'}
+  return h}
+ function fb(){if(!done||q.type==='flip')return'';const ok=res[res.length-1];
+  const picks=q.type==='multi'?(()=>{const ch=q.choices,you=ch.filter((c,i)=>sel.has(i)).map(c=>c.t),mis=ch.filter((c,i)=>c.ok&&!sel.has(i)).map(c=>c.t),bad=ch.filter((c,i)=>!c.ok&&sel.has(i)).map(c=>c.t);return `<p style="margin:0 0 8px">You chose: <b>${you.join(', ')||'nothing'}</b>.${mis.length?` You missed: <b>${mis.join(', ')}</b>.`:''}${bad.length?` Shouldn\'t be chosen: <b>${bad.join(', ')}</b>.`:''}</p>`})():'';
+  return`<div class="fb ${ok?'ok':'no'}"><h3 class="cz">${ok?pick(['Well struck.','True aim.','Steady and sure.','Well done, recruit.']):'Not quite — here\'s why.'}</h3>${picks}${q.why}</div>`}
+ function draw(){if(!done){const cur=[...document.querySelectorAll('.inp input')].map(x=>x.value);if(cur.length)inVals=cur;const g1e=document.getElementById('g1');if(g1e&&gate)gate.g1=g1e.value}const dots=Array.from({length:LEN},(_,i)=>`<i class="${i<res.length?(res[i]?'ok':'no'):''} ${i===n-1?'now':''}"></i>`).join('');
+  app.innerHTML=`<div class="sess ${padOpen?'':'nopad'}"><section><div class="qhead"><span>${({def:'Definitions focus',mix:'Mixed practice',test:'Test review',rule:'Rule Check'})[mode]} · ${n} of ${LEN}</span><div class="dots">${dots}</div></div>
+   <div class="card">${body()}${fb()}${done?`<div class="actions"><button class="btn" id="nextb">${n>=LEN?'See results':'Next'} (Enter)</button></div>`:''}</div>
+   <div class="actions"><button class="ghost" id="quit">Back to the map</button><button class="ghost" id="padt">${padOpen?'Hide':'Show'} scratch pad</button></div></section>
+   ${padOpen?`<aside class="pad ${padFull?'full':''}">${padFull?`<div class="padq"><span class="tag">${q.tag||''}</span><div class="qtext">${q.type==='flip'?q.term:q.q}</div>${q.choices?`<div class="padch">${q.choices.map((c,i)=>`<span>${i+1}. ${c.t}</span>`).join('')}</div>`:''}</div>`:''}<div class="ph"><b class="cz">Scratch pad</b><span class="muted" id="padmode" style="color:var(--steel);font-size:13px"></span></div>
+    <div class="tools"><button class="tl on" id="tpen" aria-pressed="true">Pen</button><button class="tl" id="tera" aria-pressed="false">Eraser</button><button class="tl" id="tund">Undo</button><button class="tl" id="tclr">Clear</button><button class="tl" id="tfit" style="display:none">Reset zoom</button><button class="tl" id="tfull">${padFull?'Exit full screen':'Full screen'}</button><button class="tl" id="tfing" aria-pressed="false">Finger: off</button></div>
+    <canvas id="cv"></canvas><p class="muted" style="color:var(--steel);font-size:14px;margin:8px 0 0">For your work — not graded. <span id="padhint"></span></p></aside>`:''}</div>`;
+  const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
+  on('quit',home);on('padt',()=>{padOpen=!padOpen;padFull=false;draw()});on('tfull',()=>{padFull=!padFull;document.body.style.overflow=padFull?'hidden':'';draw()});on('nextb',next);
+  on('flipb',()=>{flipped=true;draw()});on('nyet',()=>{score(false,'Not yet');next()});on('gotit',()=>{score(true,'Got it');next()});
+  document.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  on('chk',checkMulti);on('chk1',submitOne);on('sub',checkNum);
+  const fm=$('#frm');if(fm)fm.onsubmit=e=>{e.preventDefault();checkNum()};
+  if(done){const nb=$('#nextb');if(nb)nb.focus()}
+  document.querySelectorAll('.inp input').forEach((x,i)=>{if(inVals[i]!==undefined)x.value=inVals[i];if(!done)x.oninput=()=>{if(gate){inVals=[...document.querySelectorAll('.inp input')].map(y=>y.value);gate=null;const k=i;draw();const e=document.querySelectorAll('.inp input')[k];if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}}});
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gate.yn=b.dataset.g;draw()});on('gsub',gateSubmit);
+  setupPad()}
+ function choose(i){if(done)return;if(q.type==='multi'){sel.has(i)?sel.delete(i):sel.add(i);draw();return}
+  if(sel.has(i)){submitOne();return}sel=new Set([i]);draw()}
+ function submitOne(){if(done||!sel.size)return;const i=[...sel][0];score(!!q.choices[i].ok,strip(q.choices[i].t));draw()}
+ function checkMulti(){if(done)return;const ok=q.choices.every((c,i)=>!!c.ok===sel.has(i));score(ok,[...sel].sort((a,b)=>a-b).map(i=>strip(q.choices[i].t)).join(', ')||'(none chosen)');draw()}
+ function checkNum(){if(done)return;const vals=[...document.querySelectorAll('.inp input')].map(x=>x.value.replace(/[^0-9]/g,''));
+  if(vals.some(v=>v==='')){const e=document.querySelector('.inp input');e&&e.focus();return}
+  if(q.chk){if(gate){gateSubmit();return}inVals=vals;gate={msg:'',yn:'',g1:''};draw();const g=$('#g1');if(g&&!window.matchMedia('(pointer:coarse)').matches)g.focus();return}
+  const ok=q.alts?(vals[0].length===4&&q.alts.includes(+vals[0])):(+vals[0]===q.ans&&(q.type!=='num2'||+vals[1]===q.ans2));const kept=vals;score(ok,(q.labels||['']).map((l,i)=>(l?l+' ':'')+vals[i]).join(', '));draw();
+  document.querySelectorAll('.inp input').forEach((x,i)=>x.value=kept[i])}
+ function gateSubmit(){if(done||!gate)return;const raw=[...document.querySelectorAll('.inp input')].map(x=>x.value.replace(/[^0-9]/g,''));inVals=raw;
+  const v=raw.map(Number),c=q.chk.f(v),want=c.q*c.d+c.r,g1e=$('#g1'),g1=(g1e?g1e.value:'').replace(/[^0-9]/g,'');gate.g1=g1;
+  if(g1===''||!gate.yn){gate.msg='Do both checks first.';draw();return}
+  if(+g1!==want){gate.msg=`Check your multiplication: ${c.q} × ${c.d} = ? Then add ${c.r}.`;gate.g1='';draw();return}
+  if((gate.yn==='y')!==(c.r<c.d)){gate.msg=`Look again: is ${c.r} smaller than ${c.d}?`;gate.yn='';draw();return}
+  const ok=v[0]===q.ans&&v[1]===q.ans2,given=(q.labels||[]).map((l,i)=>l+' '+raw[i]).join(', ');
+  if(ok){score(true,given+(gFixed?' (fixed it by checking)':''));gate=null;draw();return}
+  gTries++;
+  if(gTries>=2){score(false,given);gate=null;draw();return}
+  gFixed=true;
+  const why=[];if(want!==q.chk.N)why.push(`Your check gives <b>${f(want)}</b>, not <b>${f(q.chk.N)}</b>.`);if(c.r>=c.d)why.push(`The remainder <b>${c.r}</b> is <b>not</b> smaller than the divisor <b>${c.d}</b> — another ${c.d} still fits.`);if(!why.length)why.push('That doesn\'t fit this puzzle yet.');
+  gate={yn:'',g1:'',msg:why.join(' ')+' Fix your answer above, then check again.'};draw()}
+ function summary(){padFull=false;document.body.style.overflow='';view='sum';keyH=null;S.sessions++;if(mode==='rule'&&res.filter(Boolean).length===LEN)S.rulePerf++;S.log.push({t:Date.now(),type:'round',m:mode,start:t0,score:res.filter(Boolean).length,n:LEN});award();save();const c=res.filter(Boolean).length,r=rankInfo();
+  const weak=Object.keys(missed).map(k=>SKILL_NAMES[k]);
+  const testMsg=mode==='rule'?`<p class="def">${c===LEN?'<b>Sharp eyes.</b> Every answer passed the rule check.':c>=6?'<b>Strong round.</b> Look at what the misses below have in common, then go again.':'<b>The rules caught you a few times.</b> Read the misses below — each one breaks a rule. Then try another round.'}</p>`:mode!=='test'?'':`<p class="def">${c>=9?'<b>Division mastered.</b> Every type of question is solid.':c>=7?'<b>Almost there.</b> Go over the misses below, then try another review.':'<b>Keep training.</b> Review the misses below and practice those skills.'}</p>`;
+  app.innerHTML=`<div class="card"><h2>${mode==='test'?`Test review: ${c} of ${LEN}`:mode==='rule'?`Rule Check: ${c} of ${LEN}`:c>=8?'A strong day in the training yard.':c>=5?'Good work — keep at it.':'Every recruit starts here.'}</h2>${testMsg}
+   <div class="sum-grid"><div><b>${c}/${LEN}</b>right</div><div><b>${S.points}</b>total points</div><div><b style="font-size:22px">${r.name}</b>${r.next?r.need+' to '+r.next:'top rank'}</div></div>
+   ${weak.length?`<p class="def">These will come back more often next time: <b>${weak.join(', ')}</b>.</p>`:'<p class="def">No misses — those skills will show up less often now.</p>'}
+   ${freshHTML()}<p class="muted" style="font-size:14px;margin-top:12px">Finished for today? Send Dad your progress report${EMBED?' — it saves your badges, because Safari erases them when it closes':' — it backs up your badges'}.</p><div class="actions"><button class="btn" id="again">Another round</button><button class="btn2" id="wu">Warm-up</button><button class="btn2" id="hl">Hall of Honors</button><button class="btn2" id="hm">Back to the map</button></div></div>`;
+  $('#again').onclick=()=>session(mode);$('#wu').onclick=warmup;$('#hl').onclick=hall;$('#hm').onclick=home;$('#again').focus()}
+ keyH=e=>{if(view!=='sess'||!q)return;
+  if(e.key==='Enter'){if(done){e.preventDefault();next()}else if(q.type==='multi'){e.preventDefault();checkMulti()}else if(q.type==='mc'){e.preventDefault();submitOne()}else if(q.type.startsWith('num')){e.preventDefault();checkNum()}return}
+  if(e.target.tagName==='INPUT')return;
+  if(q.type==='flip'){if(e.key===' '&&!flipped){e.preventDefault();flipped=true;draw()}else if(flipped&&!done&&(e.key==='1'||e.key==='2')){score(e.key==='2',e.key==='2'?'Got it':'Not yet');next()}return}
+  if(!done&&/^[1-9]$/.test(e.key)&&q.choices&&+e.key<=q.choices.length)choose(+e.key-1)};
+ next()}
+
+/* ---------- extra state: speed, badges, streaks ---------- */
+function ensureX(){
+ if(!S.speed||typeof S.speed!=='object')S.speed={ms:3000,len:3,best:0,hist:[]};
+ if(!Array.isArray(S.speed.hist))S.speed.hist=[];S.speed.len=Math.min(5,Math.max(3,S.speed.len||3));
+ if(!S.room||!Array.isArray(S.room.beaten))S.room={beaten:[]};
+ if(!S.badges||typeof S.badges!=='object')S.badges={};
+ if(!Array.isArray(S.earned))S.earned=[];
+ if(!Array.isArray(S.certs))S.certs=[];
+ if(!Array.isArray(S.days))S.days=[];
+ if(!S.facts||typeof S.facts!=='object')S.facts={};
+ for(const k of ['run','bestRun','comebacks','warmN','sprintBest','bestStreak','rulePerf','lastBackup','restoredAt'])if(typeof S[k]!=='number')S[k]=0;
+ if(typeof S.rankSeen!=='string')S.rankSeen='Recruit';
+}
+ensureX();
+const pad2=n=>String(n).padStart(2,'0');
+function markDay(){const d=today();if(!S.days.includes(d)){S.days.push(d);if(S.days.length>400)S.days.shift()}
+ let n=0,c=new Date();for(;;){const k=c.getFullYear()+'-'+pad2(c.getMonth()+1)+'-'+pad2(c.getDate());if(S.days.includes(k)){n++;c.setDate(c.getDate()-1)}else break}
+ S.streak=n;S.bestStreak=Math.max(S.bestStreak,n)}
+function runTick(ok){S.run=ok?S.run+1:0;S.bestRun=Math.max(S.bestRun,S.run)}
+const wordsMastered=()=>TERMKEYS.filter(k=>{const t=tm(k);return t.c>=3&&t.w===0}).length;
+
+/* ---------- badges ---------- */
+const TIERS=['','Steel','Silver','Gold'],TIERCOL=['#4a5059','#9aa5b0','#dfe5ea','#d2ad55'];
+const BADGES=[
+ {id:'swift',n:'Swift Rider',d:'Get 85% or more of a Lightning Chain round right at a quick pace.',t:[2500,1800,1200],lower:true,v:()=>S.speed.best||0,show:v=>v?(v/1000).toFixed(1)+' s per step':'not yet',icon:'bolt'},
+ {id:'room',n:'Around the Room',d:'Beat the riders of Acktar in Around the Room.',t:[1,3,5],v:()=>S.room.beaten.length,show:v=>v+' of 5 beaten',icon:'ring'},
+ {id:'streak',n:'Steady Watch',d:'Practice on days in a row.',t:[3,7,14],v:()=>S.bestStreak,show:v=>v+(v===1?' day':' days')+' in a row',icon:'flame'},
+ {id:'aim',n:'True Aim',d:'Right answers in a row.',t:[5,10,20],v:()=>S.bestRun,show:v=>'best run: '+v,icon:'target'},
+ {id:'words',n:'Keeper of Words',d:'Key words mastered: right 3+ times with no recent misses.',t:[4,7,10],v:wordsMastered,show:v=>v+' of 10 words',icon:'book'},
+ {id:'crest',n:'Crests of Acktar',d:'Map regions at 80% or more.',t:[2,4,6],v:()=>REGIONS.filter(r=>regionPct(r)>=.8).length,show:v=>v+' of 6 regions',icon:'shield'},
+ {id:'comeback',n:'Never Yield',d:'Get a skill right that you had been missing.',t:[1,5,15],v:()=>S.comebacks,show:v=>v+' comebacks',icon:'arrow'},
+ {id:'warm',n:'Prepared',d:'Warm-ups finished.',t:[3,10,25],v:()=>S.warmN,show:v=>v+' warm-ups',icon:'sun'},
+ {id:'sprint',n:'Quick Hands',d:'Facts right in one 60-second Fact Sprint.',t:[15,25,35],v:()=>S.sprintBest,show:v=>'best: '+v,icon:'hand'},
+ {id:'eye',n:'Sharp Eye',d:'Perfect Rule Check rounds (8 of 8).',t:[1,3,6],v:()=>S.rulePerf,show:v=>v+' perfect round'+(v===1?'':'s'),icon:'eye'}];
+const ICONS={bolt:'<path d="M27 8 L15 30 H23 L19 46 L33 22 H25 Z" fill="#2a241d"/>',ring:'<g fill="#2a241d">'+[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return`<circle cx="${24+11*Math.cos(a)}" cy="${27+11*Math.sin(a)}" r="3.6"/>`}).join('')+'</g>',
+ flame:'<path d="M24 10 C30 20 34 24 32 33 C30 41 18 41 16 33 C15 27 20 24 21 18 C23 22 25 23 24 10 Z" fill="#2a241d"/>',
+ target:'<circle cx="24" cy="27" r="12" fill="none" stroke="#2a241d" stroke-width="3"/><circle cx="24" cy="27" r="5" fill="#2a241d"/>',
+ book:'<path d="M12 16 H22 C24 16 24 18 24 18 V38 C24 36 22 36 22 36 H12 Z M36 16 H26 C24 16 24 18 24 18 V38 C24 36 26 36 26 36 H36 Z" fill="#2a241d"/>',
+ shield:'<path d="M24 12 L35 16 V26 C35 33 30 38 24 41 C18 38 13 33 13 26 V16 Z" fill="#2a241d"/>',
+ arrow:'<path d="M24 11 L34 23 H28 V40 H20 V23 H14 Z" fill="#2a241d"/>',
+ sun:'<circle cx="24" cy="30" r="7" fill="#2a241d"/><g stroke="#2a241d" stroke-width="3" stroke-linecap="round"><path d="M24 15 V19"/><path d="M13 22 L16 24"/><path d="M35 22 L32 24"/><path d="M10 33 H14"/><path d="M34 33 H38"/></g>',
+
+ eye:'<path d="M8 27 C14 17 34 17 40 27 C34 37 14 37 8 27 Z" fill="none" stroke="#2a241d" stroke-width="3"/><circle cx="24" cy="27" r="5.5" fill="#2a241d"/>',
+ hand:'<path d="M17 38 V22 C17 19 21 19 21 22 V17 C21 14 25 14 25 17 V18 C25 15 29 15 29 18 V22 C29 19 33 19 33 22 V31 C33 36 29 40 24 40 H20 C18 40 17 39 17 38 Z" fill="#2a241d"/>'};
+function badgeSVG(b,tier,size=72){const fill=tier?TIERCOL[tier]:'#3a3f47',stroke=tier?'#2a241d':'#5a616b';
+ return`<svg width="${size}" height="${size*1.12}" viewBox="0 0 48 54" aria-hidden="true"><path d="M24 2 L44 9 V27 C44 39 35 47 24 52 C13 47 4 39 4 27 V9 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>${tier?ICONS[b.icon]:'<text x="24" y="33" text-anchor="middle" font-size="16" fill="#6b727c">?</text>'}</svg>`}
+function tierOf(b){const v=b.v();return b.lower?b.t.filter(x=>v>0&&v<=x).length:b.t.filter(x=>v>=x).length}
+let fresh=[];
+function award(){const r=rankInfo();
+ if(r.name!==S.rankSeen){if(RANKS.findIndex(x=>x[1]===r.name)>RANKS.findIndex(x=>x[1]===S.rankSeen))newCert('Promoted to '+r.name,`For earning ${S.points} points in the training yard`);S.rankSeen=r.name}
+ for(const b of BADGES){const t=tierOf(b),had=S.badges[b.id]||0;if(t>had){S.badges[b.id]=t;const e={id:b.id,tier:t,t:Date.now()};S.earned.push(e);fresh.push(e);
+  if(t===3)newCert(b.n+' — Gold',b.d)}}
+ if(S.earned.length>300)S.earned.splice(0,S.earned.length-300)}
+function newCert(title,line){const c={title,line,t:Date.now()};S.certs.push(c);fresh.push({cert:c});if(S.certs.length>100)S.certs.shift()}
+function certName(){try{return localStorage.getItem('acktar-cert-name')||''}catch(e){return''}}
+function certHTML(c){const nm=certName()||'A Recruit of Acktar';const d=new Date(c.t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+ return`<div class="cert"><svg width="54" height="62" viewBox="0 0 46 54" aria-hidden="true"><path d="M23 2 L43 9 V26 C43 39 34 47 23 52 C12 47 3 39 3 26 V9 Z" fill="#9b2c2c" stroke="#2a241d" stroke-width="2"/><path d="M23 10 V42" stroke="#efe5cf" stroke-width="3"/><path d="M16 17 H30" stroke="#efe5cf" stroke-width="3"/></svg>
+ <div class="cz" style="font-size:15px;letter-spacing:.08em">Certificate of Honor</div><div class="muted" style="margin-top:6px">Awarded to</div><div class="cz" style="font-size:clamp(24px,4vw,34px);margin:4px 0">${esc(nm)}</div>
+ <div class="cz" style="font-size:20px;color:#9b2c2c">${esc(c.title)}</div><div style="margin-top:6px">${esc(c.line)}</div><div class="muted" style="margin-top:10px">Acktar Training Grounds · ${d}</div></div>`}
+function freshHTML(){if(!fresh.length)return'';const out=fresh.map(e=>{if(e.cert)return certHTML(e.cert);const b=BADGES.find(x=>x.id===e.id);
+ return`<div class="newb">${badgeSVG(b,e.tier,60)}<div><span class="tag">Badge earned</span><h3 class="cz" style="font-size:20px">${b.n} — ${TIERS[e.tier]}</h3><div class="muted">${b.d}</div></div></div>`}).join('');fresh=[];return`<div style="margin-top:16px;display:grid;gap:12px">${out}</div>`}
+function hall(){view='hall';keyH=null;award();save();const nm=certName();
+ app.innerHTML=`<div class="card"><h2>Hall of Honors</h2><p class="muted">Locked badges show as gray shields. Each badge has three levels: Steel, Silver and Gold.</p>
+  <div class="badges">${BADGES.map(b=>{const t=S.badges[b.id]||0,nx=b.t[t];const v=b.v();
+   return`<div class="bd ${t?'':'locked'}">${badgeSVG(b,t)}<div><b class="cz">${b.n}</b><div class="muted" style="font-size:14px">${t?TIERS[t]:'Locked'} · ${b.show(v)}</div><div style="font-size:14px">${b.d}</div>${nx!==undefined?`<div style="font-size:13px;color:#6b6052">Next: ${b.lower?(nx/1000).toFixed(1)+' s per step':nx}</div>`:'<div style="font-size:13px;color:#3d6b47">All levels earned</div>'}</div></div>`}).join('')}</div>
+  <h3 class="cz" style="font-size:20px;margin:18px 0 8px">Around the Room</h3><div class="seats">${RIVALS.map((r,i)=>`<div class="seat ${S.room.beaten.includes(r.n)?'won':''}"><b>${r.n}</b><br><span style="font-size:13px">${S.room.beaten.includes(r.n)?'Beaten ✓':i===nextRival()?'Next to race':'Waiting'}</span></div>`).join('')}</div>
+  <h3 class="cz" style="font-size:20px;margin:18px 0 8px">Certificates</h3>
+  <div class="inp" style="grid-template-columns:minmax(0,1fr);max-width:420px"><div><label for="cn">Name on certificates (saved on this device only)</label><input id="cn" type="text" value="${esc(nm)}" placeholder="Your name" style="font-size:20px"></div></div>
+  ${S.certs.length?`<div style="display:grid;gap:12px;margin-top:12px">${S.certs.slice().reverse().map(certHTML).join('')}</div>`:'<p class="def">No certificates yet. You earn one for a new rank, a Gold badge, or beating everyone in Around the Room.</p>'}
+  <div class="actions"><button class="btn2" id="hb">Back to the map</button></div></div>`;
+ $('#hb').onclick=home;$('#cn').onchange=e=>{try{localStorage.setItem('acktar-cert-name',e.target.value.trim().slice(0,40))}catch(_){}hall()}}
+
+/* ---------- speed training ---------- */
+const RIVALS=[{n:'Renna',ms:3000,len:3,lim:9000},{n:'Keevan',ms:2600,len:4,lim:8000},{n:'Martyn',ms:2300,len:4,lim:7000},{n:'Ranson',ms:2200,len:5,lim:7000},{n:'Leith',ms:1900,len:5,lim:6000}];
+const nextRival=()=>{const i=RIVALS.findIndex(r=>!S.room.beaten.includes(r.n));return i<0?RIVALS.length-1:i};
+function makeChain(len){let v=R(2,10);const start=v,steps=[],path=[v];let lastMul=false;
+ /* kept gentler: running total stays at 100 or under; × up to 9; + and − up to 15 */
+ for(let i=0;i<len;i++){const divs=[2,3,4,5,6,7,8,9].filter(d=>v%d===0&&v>=d*2),opts=[];
+  if(divs.length)opts.push('d','d',...(lastMul?['d','d']:[]));if(v*2<=100&&!lastMul)opts.push('m','m');if(v<=85)opts.push('a');if(v>=4)opts.push('s');
+  if(!opts.length)opts.push('s');
+  const op=pick(opts);let n;
+  if(op==='d'){n=pick(divs);v=v/n}else if(op==='m'){n=R(2,Math.min(9,Math.floor(100/v)));v*=n}else if(op==='a'){n=R(2,Math.min(15,100-v));v+=n}else{n=R(2,Math.min(v-1,15));v-=n}
+  lastMul=op==='m';steps.push(({d:'÷ ',m:'× ',a:'+ ',s:'− '})[op]+n);path.push(v)}
+ return{start,steps,ans:v,path}}
+let timers=[];const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t};const stopTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+function keypadHTML(){return`<div class="kpwrap"><div class="kpdisp" id="kpd" aria-live="polite">&nbsp;</div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="back" aria-label="Delete">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">✓</button></div></div>`}
+function bindPad(onEnter){let val='';const d=$('#kpd');const upd=()=>{d.textContent=val||' '};
+ const press=k=>{if(k==='back')val=val.slice(0,-1);else if(k==='ok'){if(val!=='')onEnter(+val)}else if(val.length<6)val+=k;upd()};
+ document.querySelectorAll('.kp button').forEach(b=>b.onpointerdown=e=>{e.preventDefault();press(b.dataset.k)});
+ keyH=e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace'){e.preventDefault();press('back')}else if(e.key==='Enter'){e.preventDefault();press('ok')}};return()=>{keyH=null}}
+function speedHub(){view='speed';keyH=null;stopTimers();const g=ghost(),nr=nextRival();
+ app.innerHTML=`<div class="card"><h2>Speed training</h2><p class="def">Short, quick rounds to help you think faster. About 5 minutes each. Wrong answers cost nothing — just keep going.</p>
+  <div class="sum-grid"><div><b>${(S.speed.ms/1000).toFixed(1)} s</b>per step now</div><div><b>${S.speed.len}</b>steps per chain</div><div><b>${S.speed.best?(S.speed.best/1000).toFixed(1)+' s':'—'}</b>your fastest pace</div><div><b>${S.sprintBest}</b>Fact Sprint best</div></div></div>
+  <div class="modes" style="margin-top:16px">
+   <button class="mode" id="s-chain"><h3>Lightning Chain</h3>A number appears, then steps flash one at a time. Keep the running total in your head. 10 chains. ${g?`Your ghost to beat: <b>${g.score}/10</b> at ${(g.ms/1000).toFixed(1)} s per step.`:'Your first round sets your ghost.'}</button>
+   <button class="mode" id="s-room"><h3>Around the Room</h3>Race the riders of Acktar, like the old classroom game. First to 3 points wins. Next up: <b>${RIVALS[nr].n}</b> (${(RIVALS[nr].ms/1000).toFixed(1)} s per step, ${RIVALS[nr].len} steps).</button>
+   <button class="mode" id="s-sprint"><h3>Fact Sprint</h3>60 seconds of quick × and ÷ facts. The app learns which ones slow you down and brings them back.</button>
+  </div><div class="actions"><button class="btn2" id="s-home">Back to the map</button></div>`;
+ $('#s-chain').onclick=()=>chainRound();$('#s-room').onclick=()=>roomMatch(nextRival());$('#s-sprint').onclick=sprint;$('#s-home').onclick=home}
+function ghost(){const prev=S.speed.hist.filter(h=>h.d!==today()&&h.k==='chain');const pool=prev.length?prev:S.speed.hist.filter(h=>h.k==='chain');if(!pool.length)return null;
+ return pool.slice().sort((a,b)=>(b.score-a.score)||(a.ms-b.ms))[0]}
+/* one chain: flashes steps, then asks. cb(ok, answerMs, chain) */
+function playChain(box,ch,ms,lim,cb,head){let i=-1;
+ const show=(txt,big)=>{box.innerHTML=`${head||''}<div class="flash ${big?'start':''}">${txt}</div><div class="muted" style="text-align:center">${i<0?'Start with':'Step '+(i+1)+' of '+ch.steps.length}</div>`};
+ box.innerHTML=`${head||''}<div class="flash ready">Get ready…</div>`;
+ later(()=>{show(ch.start,true);later(step,ms)},800);
+ function step(){i++;if(i>=ch.steps.length){ask();return}box.querySelector('.flash').textContent='';later(()=>{show(ch.steps[i]);later(step,ms)},140)}
+ function ask(){box.innerHTML=`${head||''}<div class="flash ask">= ?</div>${lim?'<div class="rival"><i id="rbar"></i></div>':''}${keypadHTML()}`;const t0=performance.now();let over=false;
+  if(lim){const bar=$('#rbar');requestAnimationFrame(()=>{bar.style.transition=`width ${lim}ms linear`;bar.style.width='100%'});later(()=>{if(over)return;over=true;release();cb(false,lim,ch,true)},lim)}
+  const release=bindPad(v=>{if(over)return;over=true;stopTimers();release();cb(v===ch.ans,performance.now()-t0,ch,false,v)})}}
+function pathText(ch){return ch.start+' '+ch.steps.map((s,i)=>s+' = '+ch.path[i+1]).join(', ')}
+function chainRound(){view='chain';stopTimers();const N=10,ms=S.speed.ms,len=S.speed.len,g=ghost();let n=0,right=0,times=[];
+ app.innerHTML=`<div class="card"><div class="qhead" style="color:var(--muted)"><span id="chh"></span><span id="ghh"></span></div><div id="cbox"></div></div><div class="actions"><button class="ghost" id="cq">Stop</button></div>`;
+ $('#cq').onclick=()=>{stopTimers();speedHub()};
+ const box=$('#cbox');
+ function head(){$('#chh').textContent=`Lightning Chain · ${n+1} of ${N} · ${(ms/1000).toFixed(1)} s per step`;$('#ghh').textContent=g?`You ${right} · Ghost ${Math.round(g.score*n/N)}`:''}
+ function go(){if(n>=N){done();return}head();const ch=makeChain(len);
+  playChain(box,ch,ms,0,(ok,t,c,_,v)=>{n++;if(ok){right++;times.push(t)}runTick(ok);markDay();
+   box.innerHTML=`<div class="fb ${ok?'ok':'no'}"><h3 class="cz">${ok?pick(['Well struck.','True aim.','Swift and sure.']):'Not this time.'}</h3>${ok?'':`You said ${v}. `}The chain: ${pathText(c)}. Answer: <b>${c.ans}</b>.</div><div class="actions"><button class="btn" id="cn2">${n>=N?'See results':'Next chain'} (Enter)</button></div>`;
+   const nb=$('#cn2');nb.onclick=go;nb.focus();keyH=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+ function done(){keyH=null;const acc=right/N,avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
+  const lastR=S.speed.hist.filter(h=>h.k==='chain').slice(-1)[0],prevAcc=lastR?lastR.score/10:null;let msg='';
+  if(acc>=.85){if(!S.speed.best||ms<S.speed.best)S.speed.best=ms;if(prevAcc!==null&&prevAcc>=.85&&ms<=2000&&len<5){S.speed.len=len+1;S.speed.ms=Math.min(4000,ms+500);msg=`Strong rounds at a quick pace — chains now have ${S.speed.len} steps. The pace eases to ${(S.speed.ms/1000).toFixed(1)} s per step while you get used to it.`}else{S.speed.ms=Math.max(700,Math.round(ms*.9/50)*50);msg=`Next round will be faster (${(S.speed.ms/1000).toFixed(1)} s per step).`}}
+  else if(acc<.7){S.speed.ms=Math.min(4000,Math.round(ms*1.15/50)*50);if(prevAcc!==null&&prevAcc<.7&&len>3){S.speed.len=len-1;msg=`Two tough rounds in a row — chains go back to ${S.speed.len} steps and slow down a little (${(S.speed.ms/1000).toFixed(1)} s per step).`}else msg=`Next round slows down a little (${(S.speed.ms/1000).toFixed(1)} s per step) so you can lock it in.`}
+  else msg='Next round stays at this pace. Get 9 of 10 to speed up.';
+  S.speed.hist.push({d:today(),k:'chain',ms,len,score:right,avg});if(S.speed.hist.length>200)S.speed.hist.shift();
+  S.points+=right;S.log.push({t:Date.now(),type:'speed',m:'chain',score:right,n:N,ms,len,avg});award();save();drawRank();
+  const beat=g?(right>g.score||(right===g.score&&ms<g.ms)):null;
+  app.innerHTML=`<div class="card"><h2>${right>=9?'Lightning quick.':right>=7?'Strong round.':'Good practice — speed comes with reps.'}</h2>
+   <div class="sum-grid"><div><b>${right}/${N}</b>right</div><div><b>${(ms/1000).toFixed(1)} s</b>per step</div><div><b>${avg?(avg/1000).toFixed(1)+' s':'—'}</b>to answer (avg)</div><div><b style="font-size:20px">${beat===null?'Ghost set':beat?'Ghost beaten':'Ghost wins'}</b>${g?`ghost: ${g.score}/10`:''}</div></div>
+   <p class="def">${msg}</p>${freshHTML()}
+   <div class="actions"><button class="btn" id="ag">Another round</button><button class="btn2" id="sh">Speed training</button><button class="btn2" id="hh">Hall of Honors</button></div></div>`;
+  $('#ag').onclick=chainRound;$('#sh').onclick=speedHub;$('#hh').onclick=hall;$('#ag').focus()}
+ go()}
+function roomMatch(idx){view='room';stopTimers();const rv=RIVALS[idx];let me=0,them=0,n=0;
+ app.innerHTML=`<div class="card"><div class="qhead" style="color:var(--muted)"><span>Around the Room · vs <b>${rv.n}</b></span><span id="sc"></span></div><div id="rbox"></div></div><div class="actions"><button class="ghost" id="rq">Stop</button></div>`;
+ $('#rq').onclick=()=>{stopTimers();speedHub()};const box=$('#rbox');
+ const score=()=>{$('#sc').textContent=`You ${me} · ${rv.n} ${them}`};
+ function go(){score();if(me>=3||them>=3){done();return}n++;const ch=makeChain(rv.len);
+  playChain(box,ch,rv.ms,rv.lim,(ok,t,c,timeout,v)=>{if(ok)me++;else them++;runTick(ok);markDay();score();
+   const why=timeout?`${rv.n} answered first.`:ok?`You beat ${rv.n} to it.`:`You said ${v}.`;
+   box.innerHTML=`<div class="fb ${ok?'ok':'no'}"><h3 class="cz">${ok?'Point to you!':'Point to '+rv.n+'.'}</h3>${why} The chain: ${pathText(c)}. Answer: <b>${c.ans}</b>.</div><div class="actions"><button class="btn" id="rn">${me>=3||them>=3?'See result':'Next'} (Enter)</button></div>`;
+   const nb=$('#rn');nb.onclick=go;nb.focus();keyH=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}},`<p class="muted" style="text-align:center;margin:0 0 6px">Answer before ${rv.n}'s bar fills — ${(rv.lim/1000).toFixed(0)} seconds.</p>`)}
+ function done(){keyH=null;const won=me>=3;if(won&&!S.room.beaten.includes(rv.n)){S.room.beaten.push(rv.n);if(S.room.beaten.length===RIVALS.length)newCert('Around the Room — Champion','For beating every rider of Acktar in Around the Room')}
+  S.points+=me;S.log.push({t:Date.now(),type:'speed',m:'room',score:me,n:me+them,who:rv.n,won:won?1:0});award();save();drawRank();
+  const nr=nextRival();
+  app.innerHTML=`<div class="card"><h2>${won?`You beat ${rv.n}!`:`${rv.n} wins this one.`}</h2><div class="sum-grid"><div><b>${me}–${them}</b>final score</div><div><b>${S.room.beaten.length}/5</b>riders beaten</div></div>
+   <p class="def">${won?(S.room.beaten.length===5?'You have beaten every rider in the room.':`Next seat: ${RIVALS[nr].n}, a little faster.`):`Try again — ${rv.n} shows ${rv.len} steps at ${(rv.ms/1000).toFixed(1)} s each.`}</p>${freshHTML()}
+   <div class="actions"><button class="btn" id="ra">${won&&S.room.beaten.length<5?'Race '+RIVALS[nr].n:'Race '+rv.n+' again'}</button><button class="btn2" id="rs">Speed training</button><button class="btn2" id="rh">Hall of Honors</button></div></div>`;
+  $('#ra').onclick=()=>roomMatch(won&&S.room.beaten.length<5?nr:idx);$('#rs').onclick=speedHub;$('#rh').onclick=hall;$('#ra').focus()}
+ go()}
+function makeFact(){const keys=[];for(let a=2;a<=12;a++)for(let b=2;b<=12;b++){keys.push(a+'x'+b);keys.push(a*b+'/'+a)}
+ const k=wpick(keys,k=>{const s=S.facts[k];if(!s)return 1.2;return 1+(s.n-s.ok)*2+Math.min(3,(s.ms/s.n)/2500)});
+ const [x,y]=k.includes('x')?k.split('x').map(Number):k.split('/').map(Number);return k.includes('x')?{k,q:`${x} × ${y}`,a:x*y}:{k,q:`${x} ÷ ${y}`,a:x/y}}
+function sprint(){view='sprint';stopTimers();let right=0,tries=0,left=60,fq=null,t0=0,release=null;
+ app.innerHTML=`<div class="card"><div class="qhead" style="color:var(--muted)"><span>Fact Sprint</span><span id="tl">60 s</span></div><div class="flash" id="fq"></div><div id="fm" class="muted" style="text-align:center;min-height:26px"></div>${keypadHTML()}</div><div class="actions"><button class="ghost" id="fqt">Stop</button></div>`;
+ $('#fqt').onclick=()=>{stopTimers();if(release)release();speedHub()};
+ const tick=()=>{left--;$('#tl').textContent=left+' s';if(left<=0){finish();return}later(tick,1000)};
+ function nextF(){fq=makeFact();$('#fq').textContent=fq.q;t0=performance.now()}
+ release=bindPad(v=>{const ms=performance.now()-t0,s=S.facts[fq.k]||(S.facts[fq.k]={n:0,ok:0,ms:0});s.n++;s.ms+=Math.min(ms,15000);tries++;
+  const ok=v===fq.a;if(ok){s.ok++;right++}runTick(ok);$('#fm').textContent=ok?'✓':`✗ ${fq.q} = ${fq.a}`;$('#kpd').textContent=' ';
+  if(s.n>40){s.ms=s.ms/s.n*20;s.ok=Math.round(s.ok/s.n*20);s.n=20}
+  if(left>0)nextF()});
+ const bindAgain=release;nextF();later(tick,1000);
+ function finish(){stopTimers();if(bindAgain)bindAgain();keyH=null;markDay();S.sprintBest=Math.max(S.sprintBest,right);S.points+=Math.round(right/2);
+  S.log.push({t:Date.now(),type:'speed',m:'sprint',score:right,n:tries});award();save();drawRank();
+  const slow=slowFacts(3);
+  app.innerHTML=`<div class="card"><h2>${right>=25?'Quick hands!':'Time!'}</h2><div class="sum-grid"><div><b>${right}</b>right in 60 s</div><div><b>${tries}</b>tried</div><div><b>${S.sprintBest}</b>your best</div></div>
+   ${slow.length?`<p class="def">Facts that slow you down most: <b>${slow.map(x=>x.q).join(', ')}</b>. They'll come up more often.</p>`:''}${freshHTML()}
+   <div class="actions"><button class="btn" id="fa">Sprint again</button><button class="btn2" id="fs">Speed training</button><button class="btn2" id="fh">Hall of Honors</button></div></div>`;
+  $('#fa').onclick=sprint;$('#fs').onclick=speedHub;$('#fh').onclick=hall;$('#fa').focus()}}
+function slowFacts(n){return Object.entries(S.facts).filter(([k,s])=>s.n>=2).map(([k,s])=>({q:k.replace('x',' × ').replace('/',' ÷ '),avg:s.ms/s.n,miss:s.n-s.ok})).sort((a,b)=>(b.avg+b.miss*3000)-(a.avg+a.miss*3000)).slice(0,n)}
+
+/* ---------- parent report ---------- */
+function report(range){view='rep';keyH=null;
+ const now=new Date(),mid=new Date(now);mid.setHours(0,0,0,0);
+ const since=range==='today'?mid.getTime():range==='week'?now.getTime()-7*864e5:0;
+ const label=range==='today'?'Today ('+now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+')':range==='week'?'Last 7 days':'Everything recorded';
+ const E=S.log.filter(e=>e.t>=since),Q=E.filter(e=>!e.type),rounds=E.filter(e=>e.type==='round'),warms=E.filter(e=>e.type==='warm').length;
+ const right=Q.filter(e=>e.ok).length,pct=Q.length?Math.round(right/Q.length*100):0;
+ const mins=Math.round(rounds.reduce((a,r)=>a+Math.max(0,Math.min(r.t-r.start,36e5)),0)/6e4);
+ const by={};for(const e of Q){const b=by[e.s]||(by[e.s]={n:0,ok:0});b.n++;if(e.ok)b.ok++}
+ const skills=Object.keys(by).sort((a,b)=>(by[a].ok/by[a].n)-(by[b].ok/by[b].n));
+ const miss=Q.filter(e=>!e.ok).reverse();
+ const r=rankInfo(),nm=k=>SKILL_NAMES[k]||k;
+ const SP=E.filter(e=>e.type==='speed'),CH=SP.filter(e=>e.m==='chain'),RM=SP.filter(e=>e.m==='room'),SPR=SP.filter(e=>e.m==='sprint');
+ const chAcc=CH.length?Math.round(CH.reduce((a,e)=>a+e.score,0)/CH.reduce((a,e)=>a+e.n,0)*100):0;
+ const chFast=CH.length?Math.min(...CH.map(e=>e.ms)):0,chAns=CH.filter(e=>e.avg).length?Math.round(CH.filter(e=>e.avg).reduce((a,e)=>a+e.avg,0)/CH.filter(e=>e.avg).length):0;
+ const BE=S.earned.filter(e=>e.t>=since),slow=slowFacts(5);
+ const spTxt=[`Speed training: Lightning Chain rounds ${CH.length}${CH.length?` (${chAcc}% right, fastest pace ${(chFast/1000).toFixed(1)} s per step, average answer ${(chAns/1000).toFixed(1)} s)`:''} · Around the Room races ${RM.length}${RM.length?` (won ${RM.filter(e=>e.won).length}: ${RM.filter(e=>e.won).map(e=>e.who).join(', ')||'none'})`:''} · Fact Sprints ${SPR.length}${SPR.length?` (best ${Math.max(...SPR.map(e=>e.score))} right in 60 s)`:''}`,
+  `Current pace: ${(S.speed.ms/1000).toFixed(1)} s per step, ${S.speed.len} steps per chain · Riders beaten: ${S.room.beaten.length}/5 · Streak: ${S.streak||0} day${S.streak===1?'':'s'} (best ${S.bestStreak})`,
+  slow.length?`Slowest facts: ${slow.map(x=>x.q).join(', ')}`:'',
+  `Badges earned in this range: ${BE.length?BE.map(e=>{const b=BADGES.find(x=>x.id===e.id);return b?b.n+' ('+TIERS[e.tier]+')':''}).join(', '):'none'}`].filter(Boolean);
+ const modeN={def:'Definitions',mix:'Mixed practice',test:'Full review',rule:'Rule Check'};
+ const HL=[];
+ const perf=rounds.filter(x=>x.n&&x.score===x.n);if(perf.length)HL.push(`Perfect rounds: ${perf.length} (${perf.map(x=>modeN[x.m]||x.m).join(', ')})`);
+ for(const m of ['rule','mix','def','test']){const rs=rounds.filter(x=>x.m===m&&x.n);if(rs.length){const best=rs.reduce((a,b)=>b.score/b.n>a.score/a.n?b:a);if(best.score/best.n>=.7)HL.push(`Best ${modeN[m]} round: ${best.score}/${best.n}${rs.length>1&&rs[rs.length-1].score>rs[0].score?` (up from ${rs[0].score}/${rs[0].n} in the first round)`:''}`)}}
+ const before=S.log.filter(e=>!e.type&&e.t<since),gain=since?skills.filter(k=>by[k].n>=2&&by[k].ok/by[k].n>=.8&&before.some(e=>e.s===k&&!e.ok)):[];
+ if(gain.length)HL.push(`Got better at (missed before, strong now): ${gain.map(k=>`${nm(k)} ${by[k].ok}/${by[k].n}`).join(', ')}`);
+ const clean=skills.filter(k=>by[k].n>=2&&by[k].ok===by[k].n&&!gain.includes(k));if(clean.length)HL.push(`No misses in: ${clean.map(k=>`${nm(k)} (${by[k].n}/${by[k].n})`).join(', ')}`);
+ let runN=0,bestRun=0;for(const e of Q){runN=e.ok?runN+1:0;bestRun=Math.max(bestRun,runN)}if(bestRun>=5)HL.push(`Longest run of right answers: ${bestRun} in a row`);
+ if(BE.length)HL.push(`Badges earned: ${BE.map(e=>{const b=BADGES.find(x=>x.id===e.id);return b?b.n+' ('+TIERS[e.tier]+')':''}).filter(Boolean).join(', ')}`);
+ if((S.streak||0)>=2)HL.push(`Practiced ${S.streak} days in a row`);
+ if(!HL.length&&Q.length)HL.push(`${right} right answers in ${Q.length} tries — keep going and highlights will show up here.`);
+ const time=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ const txt=['Acktar Training Grounds — progress report',`Range: ${label}`,`Made: ${now.toLocaleString('en-US')}`,'',
+  `Rounds finished: ${rounds.length} (Definitions ${rounds.filter(x=>x.m==='def').length}, Mixed ${rounds.filter(x=>x.m==='mix').length}, Rule Check ${rounds.filter(x=>x.m==='rule').length}${rounds.filter(x=>x.m==='rule').length?' — scores '+rounds.filter(x=>x.m==='rule').map(x=>x.score+'/'+x.n).join(', '):''}, Full review ${rounds.filter(x=>x.m==='test').length}${rounds.filter(x=>x.m==='test').length?' — scores '+rounds.filter(x=>x.m==='test').map(x=>x.score+'/'+x.n).join(', '):''}) · Warm-ups: ${warms} · Practice time in rounds: about ${mins} min`,
+  `Questions answered: ${Q.length} · Right: ${right} (${pct}%)`,`Rank: ${r.name} · Total points: ${S.points}`,'',...(HL.length?['Highlights:',...HL.map(x=>'★ '+x),'']:[]),...spTxt,'',
+  'By skill (right / tried, weakest first):',...skills.map(k=>`- ${nm(k)}: ${by[k].ok}/${by[k].n}`),'',
+  `Misses (${miss.length}, newest first):`,...miss.map((e,i)=>`${i+1}. [${nm(e.s)}] ${e.q}\n   Her answer: ${e.a}\n   Correct: ${e.c}\n   (${time(e.t)})`),'',
+  'Mastery so far (all time): '+REGIONS.map(g=>`${g.n} ${Math.round(regionPct(g)*100)}%`).join(' · ')].join('\n');
+ app.innerHTML=`<div class="card"><h2>Progress report</h2>
+  <div class="row" style="margin:6px 0 4px">${[['today','Today'],['week','Last 7 days'],['all','Everything']].map(([k,l])=>`<button class="${k===range?'btn':'btn2'}" data-r="${k}">${l}</button>`).join('')}</div>
+  <div class="sum-grid"><div><b>${Q.length}</b>questions</div><div><b>${pct}%</b>right (${right})</div><div><b>${rounds.length}</b>rounds · ${warms} warm-up${warms===1?'':'s'}</div><div><b>${mins}</b>minutes in rounds</div></div>
+  ${HL.length?`<h3 class="cz" style="font-size:18px;margin:10px 0 6px">Highlights</h3><div class="ex">${HL.map(x=>'★ '+esc(x)).join('<br>')}</div>`:''}
+  ${skills.length?`<h3 class="cz" style="font-size:18px;margin:10px 0 6px">By skill, weakest first</h3><div class="ex">${skills.map(k=>`${esc(nm(k))}: <b>${by[k].ok}/${by[k].n}</b>`).join('<br>')}</div>`:'<p class="def">No answers recorded in this range yet. Answers are recorded from the moment this report was added.</p>'}
+  <h3 class="cz" style="font-size:18px;margin:16px 0 6px">Speed and badges</h3><div class="ex">${spTxt.map(esc).join('<br>')}</div>
+  ${miss.length?`<h3 class="cz" style="font-size:18px;margin:16px 0 6px">Misses, newest first</h3><ol class="steps">${miss.slice(0,40).map(e=>`<li><span>✗</span><div><b>${esc(nm(e.s))}</b> — ${esc(e.q)}<br>Her answer: ${esc(e.a)}<br>Correct: ${esc(e.c)}</div></li>`).join('')}</ol>`:''}
+  <h3 class="cz" style="font-size:18px;margin:16px 0 6px">Send this report</h3>
+  <p class="def" style="margin:0 0 6px"><b>1.</b> Tap <b>Copy report</b>. <b>2.</b> Open Mail or Messages, start a message to Dad, and paste.</p>
+  <div class="actions" style="margin-top:6px"><button class="btn" id="cpy">Copy report</button><span id="cpmsg" class="muted" aria-live="polite" style="align-self:center"></span></div>
+  <p class="muted" style="margin-top:10px">If Copy doesn't work: press and hold in the box below, choose <b>Select All</b>, then <b>Copy</b>.</p>
+  <textarea id="rtxt" readonly style="width:100%;min-height:180px;font:14px/1.45 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid #0003;padding:10px;background:#fff;color:#2a241d"></textarea>
+  <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Or try opening Mail directly</summary>
+   <div class="inp" style="grid-template-columns:minmax(0,1fr)"><div><label for="pem">Email address (saved on this device only)</label><input id="pem" type="email" inputmode="email" autocomplete="email" placeholder="parent@example.com" style="font-size:18px"></div></div>
+   <div class="actions"><a class="btn2" id="mail" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:10px;text-decoration:none">Open Mail with the report</a></div>
+   <p class="muted" style="font-size:14px">Some devices block this from inside the app. If nothing happens, use Copy report above.</p></details>
+  <div class="actions"><button class="btn2" id="bk">Back to the map</button></div></div>`;
+ let full=txt;$('#rtxt').value=txt;makeCode().then(c=>{full=txt+'\n\nSave code (restores her badges and progress if they are ever lost — keep this message):\n'+c;if(view==='rep'&&$('#rtxt'))$('#rtxt').value=full}).catch(()=>{});
+ let short=txt;if(short.length>1800){const cut=short.lastIndexOf('\n',1700);short=short.slice(0,cut>0?cut:1700)+'\n…(more in the app: For parents → Copy report)'}
+ const pem=$('#pem'),ml=$('#mail');try{pem.value=localStorage.getItem('acktar-parent-email')||''}catch(e){}
+ const setMail=()=>{const to=pem.value.trim();ml.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?subject='+encodeURIComponent('Acktar math report — '+label)+'&body='+encodeURIComponent(short)};
+ pem.oninput=()=>{setMail();try{localStorage.setItem('acktar-parent-email',pem.value.trim())}catch(e){}};setMail();
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>report(b.dataset.r));
+ $('#bk').onclick=home;
+ $('#cpy').onclick=async()=>{const msg=$('#cpmsg'),t=$('#rtxt');let ok=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(full);ok=true}}catch(e){}
+  if(!ok){try{t.removeAttribute('readonly');t.focus();t.select();t.setSelectionRange(0,t.value.length);ok=document.execCommand('copy');t.setAttribute('readonly','')}catch(e){}}
+  if(ok){msg.textContent='Copied — now paste it into a message or email.';if(full!==txt){S.lastBackup=Date.now();save()}}
+  else{try{t.focus();t.select();t.setSelectionRange(0,t.value.length)}catch(e){}msg.textContent='Copy was blocked here. The report is selected in the box below — use Copy from the menu.'}}}
+
+/* ---------- save code: backup and restore (added 2026-12-07) ---------- */
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pipeBytes(u8,st){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(st)).arrayBuffer())}
+function backupData(){const d=JSON.parse(JSON.stringify(S)),L=d.log||[];d.log=[...L.filter(e=>e.type),...L.filter(e=>!e.type).slice(-80)].sort((a,b)=>a.t-b.t).slice(-300);return d}
+async function makeCode(){const json=new TextEncoder().encode(JSON.stringify(backupData()));
+ try{if(typeof CompressionStream!=='undefined')return'ACK1:'+b64e(await pipeBytes(json,new CompressionStream('deflate-raw')))+'.'}catch(e){}
+ return'ACK0:'+b64e(json)+'.'}
+async function readCode(text){const m=String(text).replace(/\s+/g,'').match(/ACK([01]):([A-Za-z0-9+/=]+)/);if(!m)throw new Error('nocode');
+ let u=b64d(m[2]);if(m[1]==='1'){if(typeof DecompressionStream==='undefined')throw new Error('old');u=await pipeBytes(u,new DecompressionStream('deflate-raw'))}
+ const d=JSON.parse(new TextDecoder().decode(u));if(!d||typeof d!=='object')throw new Error('bad');return d}
+function mergeBackup(d){const cur=JSON.parse(JSON.stringify(S));const bT=cleanNum(d.updated),cl=(cur.log||[]).map(e=>e.t).filter(Boolean),fresh=cl.length>0&&bT>0&&Math.min(...cl)>bT;
+ S.updated=0;adopt(Object.assign({},d,{updated:Date.now()}));const n=S;ensureX();
+ if(fresh){n.points=n.points+(cur.points||0);n.sessions=n.sessions+(cur.sessions||0);n.warmN=cleanNum(n.warmN)+cleanNum(cur.warmN)}else{n.points=Math.max(n.points,cur.points||0);n.sessions=Math.max(n.sessions,cur.sessions||0)}
+ for(const key of ['skills','terms'])for(const [k,a] of Object.entries(cur[key]||{})){const b=n[key][k];if(!b||a.a>b.a)n[key][k]=a}
+ const B={};for(const src of [n.badges,cur.badges||{}])for(const [k,v] of Object.entries(src||{}))if(BADGES.some(b=>b.id===k))B[k]=Math.max(B[k]||0,Math.min(3,Math.max(0,Math.round(+v||0))));n.badges=B;
+ const uniq=a=>{const m=new Map();a.forEach(e=>{if(e&&typeof e==='object')m.set([e.t,e.id,e.tier,e.title,e.type,e.q].join('|'),e)});return[...m.values()].sort((x,y)=>(x.t||0)-(y.t||0))};
+ n.log=uniq([...n.log,...(cur.log||[])]).slice(-600);n.earned=uniq([...n.earned,...(cur.earned||[])]).slice(-300);n.certs=uniq([...n.certs,...(cur.certs||[])]).slice(-100);
+ n.days=[...new Set([...n.days,...(cur.days||[])])].filter(x=>typeof x==='string').sort().slice(-400);
+ for(const k of ['bestRun','comebacks','sprintBest','bestStreak','rulePerf','lastBackup'].concat(fresh?[]:['warmN']))n[k]=Math.max(cleanNum(n[k]),cleanNum(cur[k]));
+ S.restoredAt=Date.now();
+ n.room={beaten:[...new Set([...n.room.beaten,...((cur.room&&cur.room.beaten)||[])])].filter(x=>RIVALS.some(r=>r.n===x))};
+ if(cur.speed&&((cur.speed.hist||[]).length>(n.speed.hist||[]).length))n.speed=cur.speed;
+ for(const [k,v] of Object.entries(cur.facts||{}))if(!n.facts[k]||(v.n||0)>(n.facts[k].n||0))n.facts[k]=v;
+ const ri=x=>RANKS.findIndex(r=>r[1]===x);if(ri(cur.rankSeen)>ri(n.rankSeen))n.rankSeen=cur.rankSeen;
+ if((cur.lastWarm||'')>(n.lastWarm||''))n.lastWarm=cur.lastWarm;
+ ensureX();markDay();save()}
+async function copyText(text,ta){let ok=false;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true}}catch(e){}
+ if(!ok){try{ta.removeAttribute('readonly');ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);ok=document.execCommand('copy');ta.setAttribute('readonly','')}catch(e){}}
+ if(!ok){try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length)}catch(e){}}return ok}
+const taCSS='width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid #0003;padding:10px;background:#fff;color:#2a241d;word-break:break-all';
+async function saveView(){view='save';keyH=null;
+ app.innerHTML=`<div class="card"><h2>Save or restore progress</h2>
+  <p class="def">Your badges and progress are kept in this browser on this device. If the browser's data gets cleared — or you practice in a private window — they disappear. A <b>save code</b> brings everything back.</p>
+  <h3 class="cz" style="font-size:20px;margin:14px 0 6px">Save</h3>
+  <p class="def" style="margin:0 0 6px"><b>1.</b> Tap <b>Copy save code</b>. <b>2.</b> Paste it in a message to Dad (or in your Notes).</p>
+  <div class="actions"><button class="btn" id="cpc">Copy save code</button><span id="cpm" class="muted" aria-live="polite" style="align-self:center"></span></div>
+  <textarea id="ctxt" readonly style="${taCSS}">Making your save code…</textarea>
+  <p class="muted" style="font-size:14px">Every progress report you send Dad ends with a save code too, so sending a report also backs you up.</p>
+  <h3 class="cz" style="font-size:20px;margin:18px 0 6px">Restore</h3>
+  <p class="def" style="margin:0 0 6px">Paste a save code (or a whole progress report) below, then tap <b>Restore</b>. Anything you've earned on this device since is kept — the two are combined.</p>
+  <textarea id="rin" placeholder="Paste the save code here" style="${taCSS}"></textarea>
+  <div class="actions"><button class="btn" id="rst">Restore</button><span id="rmsg" class="muted" aria-live="polite" style="align-self:center"></span></div>
+  <div class="actions"><button class="btn2" id="sb">Back to the map</button></div></div>`;
+ $('#sb').onclick=home;
+ const code=await makeCode();if(view!=='save')return;$('#ctxt').value=code;
+ $('#cpc').onclick=async()=>{const ok=await copyText(code,$('#ctxt'));S.lastBackup=Date.now();save();
+  $('#cpm').textContent=ok?'Copied — now paste it into a message to Dad.':'Copy was blocked. The code is selected below — use Copy from the menu.'};
+ $('#rst').onclick=async()=>{const msg=$('#rmsg');try{const d=await readCode($('#rin').value);mergeBackup(d);drawRank();const r=rankInfo(),lv=Object.values(S.badges).reduce((a,b)=>a+b,0);
+   msg.textContent=`Restored! ${r.name} · ${S.points} points · ${lv} badge level${lv===1?'':'s'}.`}
+  catch(e){msg.textContent=e.message==='old'?'This browser is too old to read that code. Try it on another device, or update the browser.':'That code didn\'t work. Copy the whole code — it starts with ACK and ends with a period.'}}}
+
+/* ---------- scratch pad (Apple Pencil, finger, mouse; two-finger pinch zoom and pan) ---------- */
+let padFull=false;let cv=null,cx=null,strokes=[],cur=null,activeId=null,activeType='',penSeen=false,fingerOK=false,tool='pen';
+let vz={s:1,x:0,y:0},touches=new Map(),gest=null,lastPen=0,firstTouchT=0;
+const ZMIN=.5,ZMAX=4;
+function setupPad(){cv=$('#cv');if(!cv)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cx=cv.getContext('2d');cx.lineCap='round';cx.lineJoin='round';
+ touches=new Map();gest=null;activeId=null;cur=null;
+ redraw();padUI();
+ const scr=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ const pt=e=>{const q=scr(e);return{x:(q.x-vz.x)/vz.s,y:(q.y-vz.y)/vz.s,p:e.pointerType==='pen'?(e.pressure||.5):.5}};
+ const allowed=e=>e.pointerType==='pen'||e.pointerType==='mouse'||(e.pointerType==='touch'&&(fingerOK||!penSeen));
+ const two=()=>{const v=[...touches.values()].slice(0,2);return{d:Math.max(10,Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)),m:{x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2}}};
+ const startGest=()=>{const g=two();gest={d0:g.d,m0:g.m,s0:vz.s,x0:vz.x,y0:vz.y}};
+ cv.onpointerdown=e=>{if(e.pointerType==='pen'){lastPen=Date.now();if(!penSeen){penSeen=true;padUI()}}
+  if(e.pointerType==='touch'){e.preventDefault();if(!touches.size)firstTouchT=Date.now();touches.set(e.pointerId,scr(e));try{cv.setPointerCapture(e.pointerId)}catch(_){}
+   if(touches.size===2&&activeType!=='pen'){
+    const penBusy=penSeen&&(Date.now()-lastPen<400||Date.now()-firstTouchT>500);
+    if(!penBusy){if(cur&&activeType==='touch'){if(cur.pts.length<20){const i=strokes.indexOf(cur);if(i>=0)strokes.splice(i,1)}cur=null;activeId=null;activeType='';redraw()}startGest();return}}
+   if(touches.size>=2||gest)return}
+  if(gest&&e.pointerType!=='pen')return;if(e.pointerType==='pen')gest=null;
+  if(!allowed(e)||activeId!==null)return;e.preventDefault();activeId=e.pointerId;activeType=e.pointerType;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  cur={er:tool==='erase',k:1/vz.s,pts:[pt(e)]};strokes.push(cur);seg(cur,0)};
+ cv.onpointermove=e=>{if(e.pointerType==='pen')lastPen=Date.now();
+  if(touches.has(e.pointerId)){touches.set(e.pointerId,scr(e));
+   if(gest&&touches.size>=2){e.preventDefault();const g=two(),ns=Math.min(ZMAX,Math.max(ZMIN,gest.s0*g.d/gest.d0)),wx=(gest.m0.x-gest.x0)/gest.s0,wy=(gest.m0.y-gest.y0)/gest.s0;
+    vz={s:ns,x:g.m.x-wx*ns,y:g.m.y-wy*ns};redraw();padUI();return}}
+  if(e.pointerId!==activeId||!cur)return;e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of (evs.length?evs:[e])){cur.pts.push(pt(ev));seg(cur,cur.pts.length-1)}};
+ const end=e=>{if(e.pointerType==='pen')lastPen=Date.now();touches.delete(e.pointerId);if(touches.size<2)gest=null;
+  if(e.pointerId!==activeId)return;activeId=null;activeType='';cur=null};
+ cv.onpointerup=end;cv.onpointercancel=end;
+ cv.ontouchstart=e=>{if(e.touches.length>1||(penSeen&&!fingerOK))e.preventDefault()};
+ cv.addEventListener('gesturestart',e=>e.preventDefault());cv.addEventListener('gesturechange',e=>e.preventDefault());
+ cv.onwheel=e=>{e.preventDefault();const q=scr(e);
+  if(e.ctrlKey){const ns=Math.min(ZMAX,Math.max(ZMIN,vz.s*Math.exp(-e.deltaY*.01))),wx=(q.x-vz.x)/vz.s,wy=(q.y-vz.y)/vz.s;vz={s:ns,x:q.x-wx*ns,y:q.y-wy*ns}}
+  else vz={s:vz.s,x:vz.x-e.deltaX,y:vz.y-e.deltaY};redraw();padUI()};
+ const tb=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn};
+ tb('tpen',()=>{tool='pen';padUI()});tb('tera',()=>{tool='erase';padUI()});
+ tb('tund',()=>{strokes.pop();redraw()});tb('tclr',()=>{strokes=[];vz={s:1,x:0,y:0};redraw();padUI()});tb('tfing',()=>{fingerOK=!fingerOK;padUI()});
+ tb('tfit',()=>{vz={s:1,x:0,y:0};redraw();padUI()})}
+function viewT(){const dpr=window.devicePixelRatio||1;cx.setTransform(dpr*vz.s,0,0,dpr*vz.s,dpr*vz.x,dpr*vz.y)}
+function seg(s,i){const P=s.pts,a=P[Math.max(0,i-2)],b=P[Math.max(0,i-1)],c=P[i],k=s.k||1;viewT();
+ cx.globalCompositeOperation=s.er?'destination-out':'source-over';cx.strokeStyle='#2a241d';
+ cx.lineWidth=(s.er?22:1.1+((b.p+c.p)/2)*3.4)*k;cx.beginPath();
+ if(i<2){cx.moveTo(b.x,b.y);cx.lineTo(c.x+.01*k,c.y+.01*k)}
+ else{const m1x=(a.x+b.x)/2,m1y=(a.y+b.y)/2,m2x=(b.x+c.x)/2,m2y=(b.y+c.y)/2;cx.moveTo(m1x,m1y);cx.quadraticCurveTo(b.x,b.y,m2x,m2y)}
+ cx.stroke();cx.globalCompositeOperation='source-over'}
+function redraw(){if(!cx)return;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);for(const s of strokes)for(let i=0;i<s.pts.length;i++)seg(s,i)}
+function padUI(){const m=$('#padmode');if(m)m.textContent=penSeen&&!fingerOK?'Apple Pencil only — palm ignored':penSeen?'Pencil and finger':'';
+ const set=(id,on,txt)=>{const b=document.getElementById(id);if(!b)return;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');if(txt)b.textContent=txt};
+ set('tpen',tool==='pen');set('tera',tool==='erase');set('tfing',fingerOK,'Finger: '+(fingerOK?'on':'off'));const fb=document.getElementById('tfing');if(fb)fb.style.display=penSeen?'':'none';const ft=document.getElementById('tfit');if(ft)ft.style.display=(vz.s!==1||vz.x||vz.y)?'':'none';
+ const pm=$('#padhint');if(pm)pm.textContent=vz.s!==1||vz.x||vz.y?`Zoom ${Math.round(vz.s*100)}% · two fingers to move or pinch`:'Two fingers: pinch to zoom, slide to move.'}
+let rsz;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(view==='sess'&&cv)setupPad()},200)});
+
+home();
+}
+</script>
+</body>
+</html>
